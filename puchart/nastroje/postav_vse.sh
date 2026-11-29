@@ -43,6 +43,15 @@ import json,sys; d=json.load(sys.stdin); print(d['Diffuse']['1k']['jpg']['url'])
 		f=$(basename "$u"); curl -s -o "$K/hra/textury/zem/${f/_diffuse_/_diff_}" "$u"; done
 done
 python3 $K/nastroje/pole_textur.py $K
+# generované dřeviny (29. 11.: v novém kontejneru chyběly – zdroje stáhne stahni_dreviny.sh): stromy strom2.py (javor, jasan,
+# habr, jilm → hra/modely/stromy), ostřice/devětsil/keřová vrba (rostliny_u_vody.py), padlé kmeny (padle_stromy.py)
+if [ -x /opt/bl/bin/python ]; then
+  bash $K/nastroje/stahni_dreviny.sh
+  for d in javor jasan habr jilm; do [ -f $K/hra/modely/stromy/${d}_stary.glb ] || PYTHONHASHSEED=1393 /opt/bl/bin/python $K/blender/havran/strom2.py -- $d; done   # pevné semínko hash() = stejné stromy při každé stavbě
+  [ -f $K/build/rostliny_u_vody/vrba_ker_3.glb ] || /opt/bl/bin/python $K/blender/rostliny_u_vody.py
+  mkdir -p $K/hra/modely/rostliny && cp -n $K/build/rostliny_u_vody/*.glb $K/hra/modely/rostliny/
+  [ -f $K/hra/modely/rostliny/padly_strom_2.glb ] || /opt/bl/bin/python $K/blender/padle_stromy.py $K
+fi
 mkdir -p $K/hra/modely/stromy && for m in $(python3 -c "import json;print(' '.join(json.load(open('$K/pravidla/svet/stromy_modely.json'))['varianty']))"); do cp -n $K/../modely/nove/${m}_*.glb $K/hra/modely/stromy/ 2>/dev/null || true; done
 python3 $K/nastroje/stromy_lod.py $K/hra/modely/stromy 0.3 1.45
 mkdir -p $K/hra/modely/rostliny && for m in $(python3 -c "import json;print(' '.join(m for f in ('byliny','kere') for v in json.load(open('$K/pravidla/svet/'+f+'.json'))['modely'].values() for m in v))"); do [ -f $K/hra/modely/rostliny/$m.glb ] || cp $K/../modely/nove/$m.glb $K/hra/modely/rostliny/ 2>/dev/null || true; done   # byliny a keře z knihovny Havrana (plán E4: každý druh ≥ 3 modely; vlastní generátory – ostřice, devětsil, vrby – blender/rostliny_u_vody.py)

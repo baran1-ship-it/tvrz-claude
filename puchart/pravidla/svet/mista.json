@@ -1239,7 +1239,8 @@
      "barva": "#a39d92"
     },
     "spara": {
-     "albedo": "res://modely/hrady/kameny_koryta_droba_Diffuse.jpg",
+     "albedo": "res://modely/hrady/kameny_koryta_rock_moss_set_01_diff_droba.jpg",
+     "pozn_textura": "29. 11.: droba_Diffuse byla vytažená kopie z kamenů koryt před skenem (10. 11.); po stavbě od nuly chyběla – stejná droba ze skenu (blender/kameny_koryta.py)",
      "barva": "#5a5248",
      "velikost_m": 0.8,
      "pozn": "jádro za kameny roubení (zemina a drť droby ve spárách), tmavší než kámen – KCD1 kcd1/11_nadvori_studna: tmavé spáry mezi valouny"

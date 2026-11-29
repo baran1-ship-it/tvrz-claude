@@ -40,6 +40,7 @@ func _init():
 	var args := OS.get_cmdline_user_args()
 	for pk in args:
 		ProjectSettings.load_resource_pack(pk, true)
+		if pk.get_file().begins_with("tex_"): continue   # sdílené textury předmětů Havrana (tex_predmety*.pck) – jen načíst
 		var id := pk.get_file().get_basename().trim_prefix("p_"); id = id.substr(0, id.rfind("-"))
 		var da := DirAccess.open("res://modely/predmety/")
 		if da == null: print("NODIR ", id); continue
