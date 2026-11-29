@@ -1,6 +1,6 @@
 {
  "popis": "výsledky hlídačů poslední dobré verze (nastroje/posledni_dobra.py)",
- "commit": "443abb1",
+ "commit": "10e6f9ed",
  "vysledky": {
   "smysl": {
    "visi_puchart": true,
@@ -313,26 +313,26 @@
   "sceny": {
    "A": {
     "snimku": 3,
-    "troj_p95": 966213,
-    "troj_max": 995092,
-    "kresleni_p95": 388,
+    "troj_p95": 976429,
+    "troj_max": 1008072,
+    "kresleni_p95": 395,
     "kresleni_m_median": 477.0
    },
    "B": {
     "snimku": 68,
-    "troj_p95": 1373247,
-    "troj_max": 1735727,
-    "kresleni_p95": 855,
-    "kresleni_m_median": 717.0
+    "troj_p95": 1417856,
+    "troj_max": 1718305,
+    "kresleni_p95": 866,
+    "kresleni_m_median": 715.0
    },
    "C": {
     "snimku": 44,
-    "troj_p95": 1500192,
-    "troj_max": 1526790,
-    "kresleni_p95": 1052,
-    "kresleni_m_median": 1761.5
+    "troj_p95": 1488064,
+    "troj_max": 1520372,
+    "kresleni_p95": 1055,
+    "kresleni_m_median": 1758.0
    },
-   "zmena_median": 36.47,
+   "zmena_median": 36.81,
    "doskoky": [],
    "ve_zdi": 2
   },
