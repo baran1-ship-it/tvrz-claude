@@ -99,24 +99,24 @@
    "stara": 21.37
   },
   "habr": {
-   "mlady": 4.66,
-   "stredni": 8.04,
-   "stary": 8.57
+   "mlady": 4.74,
+   "stredni": 6.15,
+   "stary": 8.11
   },
   "javor": {
-   "mlady": 8.55,
-   "stredni": 13.17,
-   "stary": 18.28
+   "mlady": 9.04,
+   "stredni": 14.5,
+   "stary": 16.1
   },
   "jasan": {
-   "mlady": 10.25,
-   "stredni": 15.05,
-   "stary": 22.0
+   "mlady": 9.12,
+   "stredni": 15.76,
+   "stary": 19.02
   },
   "jilm": {
-   "mlady": 7.5,
-   "stredni": 7.6,
-   "stary": 11.9
+   "mlady": 7.12,
+   "stredni": 9.81,
+   "stary": 12.54
   }
  },
  "pozn_rozpocet": "29. 10. PC: blizko 44 m / buňka 32 m = 3,43 M troj., VRAM 1430 MB (textury stromů nekomprimované) -> 32 m / 24 m, textury VRAM + max 1024 (pravidla_modelu.json strom textura_px).",
@@ -172,5 +172,6 @@
   "vetvicky_max_podil": 0.6,
   "decimovat_od_troj": 120,
   "dec_podil": 0.45
- }
+ },
+ "pozn_vysky_29_11": "29. 11.: javor/jasan/habr/jilm přegenerovány při stavbě od nuly (strom2.py, PYTHONHASHSEED=1393) – výšky změřené z modelů"
 }
