@@ -58,8 +58,10 @@ def stahni(aid, kanaly=("Diffuse", "nor_gl", "Rough", "Displacement")):
         p = os.path.join(TEX, f"{aid}_{k}.jpg")
         if os.path.exists(p):
             continue
-        info = json.load(urllib.request.urlopen(f"https://api.polyhaven.com/files/{aid}"))
-        urllib.request.urlretrieve(info[k]["2k"]["jpg"]["url"], p)
+        # Poly Haven odmítá výchozí User-Agent Pythonu (403, nový kontejner 29. 11.) – vlastní hlavička
+        UA = {"User-Agent": "puchart-stavba/1.0"}
+        info = json.load(urllib.request.urlopen(urllib.request.Request(f"https://api.polyhaven.com/files/{aid}", headers=UA)))
+        open(p, "wb").write(urllib.request.urlopen(urllib.request.Request(info[k]["2k"]["jpg"]["url"], headers=UA)).read())
 
 
 stahni("rust_coarse_01"); stahni("rough_wood")
