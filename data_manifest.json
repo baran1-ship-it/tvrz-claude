@@ -1,5 +1,5 @@
 {
- "verze": "0.99999991",
+ "verze": "0.99999992",
  "packs": {
   "svet": {
    "src": "332b678b026e71684691c6beb1949c23",
@@ -4702,24 +4702,24 @@
    ]
   },
   "z_postavy": {
-   "src": "b4730e84bc868832fbbd3a8793aed38d",
-   "md5": "12a9112d1a4e3d85f07c52f19f641ede",
-   "size": 223485536,
+   "src": "09581516a8799884c0ad3de0458fc5fb",
+   "md5": "bd5ac9ec0a28783c0f8f8f21339ba23c",
+   "size": 219989952,
    "parts": [
     {
-     "file": "z_postavy-12a9112d1a.pck.000",
+     "file": "z_postavy-bd5ac9ec0a.pck.000",
      "size": 94371840,
-     "md5": "2a0216330bc96c2b63fcc5a0b1f24d77"
+     "md5": "4ef7ad87fb64752bc6f180cb6d3c38bd"
     },
     {
-     "file": "z_postavy-12a9112d1a.pck.001",
+     "file": "z_postavy-bd5ac9ec0a.pck.001",
      "size": 94371840,
-     "md5": "8818a251336a4c54467363a4a4f45059"
+     "md5": "03c30c14a704faab707c351c0b5bd4e9"
     },
     {
-     "file": "z_postavy-12a9112d1a.pck.002",
-     "size": 34741856,
-     "md5": "f79e4fdd31aebdb1de0442ac36f4277f"
+     "file": "z_postavy-bd5ac9ec0a.pck.002",
+     "size": 31246272,
+     "md5": "9047a78ef31d42c69b9e8ba197ad1113"
     }
    ]
   },
@@ -4938,9 +4938,9 @@
    ]
   }
  },
- "otisk_exportu": "8f8fba2d114ff69e8e81358c740b0412",
+ "otisk_exportu": "70fd506c464638a3dd26694ea69b8438",
  "otisk_vstupu": "61890a6030e4414b864c0da8b9954593",
- "otisk_sady": "2d039f879a3d1880d756596cc4ecc933",
+ "otisk_sady": "8de15777af81f34839a909b4f1d6a3e5",
  "testovaci": [
   "POKRYTI_MATICE 0/114 (0 %); nepokryto: teren|teren, teren|voda, teren|cesta, teren|budova, teren|plot, teren|strom, teren|ker, teren|bylina, teren|kamen, teren|predmet, voda|voda, voda|cesta",
   "USPESNOST_MATICE 0/0 (0 %)"
