@@ -46,8 +46,9 @@ python3 $K/nastroje/pole_textur.py $K
 # generované dřeviny (29. 11.: v novém kontejneru chyběly – zdroje stáhne stahni_dreviny.sh): stromy strom2.py (javor, jasan,
 # habr, jilm → hra/modely/stromy), ostřice/devětsil/keřová vrba (rostliny_u_vody.py), padlé kmeny (padle_stromy.py)
 if [ -x /opt/bl/bin/python ]; then
+  export PYTHONHASHSEED=1393   # strom2.py sází náhodu z hash() – pevné semínko = stejné stromy a vrby při každé stavbě
   bash $K/nastroje/stahni_dreviny.sh
-  for d in javor jasan habr jilm; do [ -f $K/hra/modely/stromy/${d}_stary.glb ] || PYTHONHASHSEED=1393 /opt/bl/bin/python $K/blender/havran/strom2.py -- $d; done   # pevné semínko hash() = stejné stromy při každé stavbě
+  for d in javor jasan habr jilm; do [ -f $K/hra/modely/stromy/${d}_stary.glb ] || /opt/bl/bin/python $K/blender/havran/strom2.py -- $d; done
   [ -f $K/build/rostliny_u_vody/vrba_ker_3.glb ] || /opt/bl/bin/python $K/blender/rostliny_u_vody.py
   mkdir -p $K/hra/modely/rostliny && cp -n $K/build/rostliny_u_vody/*.glb $K/hra/modely/rostliny/
   [ -f $K/hra/modely/rostliny/padly_strom_2.glb ] || /opt/bl/bin/python $K/blender/padle_stromy.py $K
