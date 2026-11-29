@@ -115,6 +115,21 @@
    "dest": 1.0
   },
   {
+   "jmeno": "les msaa4",
+   "usek": "les",
+   "msaa": 4
+  },
+  {
+   "jmeno": "hrad msaa4",
+   "usek": "hrad",
+   "msaa": 4
+  },
+  {
+   "jmeno": "vyhlidka msaa4",
+   "usek": "vyhlidka",
+   "msaa": 4
+  },
+  {
    "jmeno": "les znovu",
    "usek": "les"
   },
@@ -139,5 +154,6 @@
   }
  ],
  "pozn_vykreslovani": "Míša 15. 11.: „Vulkan chci vyzkoušet“ – stejná trasa v obou režimech (pravidla/svet/vykreslovani.json, hra/scripts/vykreslovani.gd); první průchod ve Vulkanu kompiluje pipeline – úsek „hrad“ porovnávat s opatrností (záseky), rozhodují les a voda.",
- "pozn_trava_17_11": "17. 11. (Havran trava_unshaded): tráva stínovaná / unshaded na tabletu i PC (výchozí: tablet unshaded, PC stínovaná – louka.json unshaded)"
+ "pozn_trava_17_11": "17. 11. (Havran trava_unshaded): tráva stínovaná / unshaded na tabletu i PC (výchozí: tablet unshaded, PC stínovaná – louka.json unshaded)",
+ "pozn_msaa": "Míša 29. 11. („dej to sám do měřicí trasy“): její VF Bench na Padu 8 – MSAA 4× v OpenGL skoro zdarma; pravidlo rozpocty.json zakazano MSAA (Havran 0.58, ztráta paměti) se tu měří: les/hrad/výhled znovu s MSAA 4×, srovnat p50/p95 a VRAM/halda s úsekem bez MSAA. Výjimka z pravidla jen pro měření, schválila Míša 29. 11."
 }

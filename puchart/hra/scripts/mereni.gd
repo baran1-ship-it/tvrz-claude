@@ -29,6 +29,7 @@ var _skryte: Array = []
 var _slunce: DirectionalLight3D
 var _louka_un := false
 var _hra_3d := 0.75
+var _msaa0 := Viewport.MSAA_DISABLED   # MSAA hry – po variantě s MSAA zpět (varianta „msaa“, Míša 29. 11.)
 var vykreslovani := ""   # renderer · ovladač · GPU · API (vykreslovani.gd popis)
 var _vyk_id := ""
 var _cil_ms := 1000.0 / 30.0   # snímek pod cílem FPS (rozpocty.json snimek.cil_fps)
@@ -55,6 +56,7 @@ func zacni(s: Node3D, kamera: Camera3D) -> void:
 	var vk := get_node_or_null("/root/Vykreslovani")   # vykreslování do výsledku (Compatibility / Vulkan – stejná trasa v obou, vykreslovani.gd)
 	_vyk_id = String(vk.bezici()["id"]) if vk and not vk.cfg.is_empty() else RenderingServer.get_current_rendering_method()
 	vykreslovani = vk.popis() if vk and not vk.cfg.is_empty() else "%s (%s) · %s" % [RenderingServer.get_current_rendering_method(), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()]
+	_msaa0 = get_viewport().msaa_3d
 	_hra_3d = get_viewport().scaling_3d_scale   # rozlišení hry (rozpocty.json obraz_3d) – po měření se vrátí (12. 11.: zůstalo 100 %)
 	skaly = cfg.get("scale_3d", [_hra_3d]); get_viewport().scaling_3d_scale = float(skaly[0])
 	if FileAccess.file_exists("res://data/rozpocty.json"):
@@ -134,6 +136,7 @@ func _dalsi_varianta() -> void:
 	var poc0 := get_tree().current_scene.get_node_or_null("Pocasi")
 	if poc0: poc0.vynuceno = -1.0   # po variantě s deštěm a po konci měření zase podle rozvrhu
 	get_viewport().scaling_3d_scale = float(skaly[0])
+	get_viewport().msaa_3d = _msaa0
 	i_var += 1
 	if i_var >= varianty.size(): _konec(); return
 	var v: Dictionary = varianty[i_var]
@@ -147,6 +150,9 @@ func _dalsi_varianta() -> void:
 			if not l.is_empty(): _slunce = l[0]
 		if _slunce: _slunce.shadow_enabled = false
 	if v.has("scale"): get_viewport().scaling_3d_scale = float(v["scale"])
+	# MSAA (Míša 29. 11., její VF Bench na Padu 8: MSAA 4× v OpenGL skoro zdarma; pravidlo „nikdy MSAA“ z Havrana 0.58 –
+	# úsek znovu s MSAA, tráva pak použije alpha-to-coverage ze stebla.gdshader; paměť ve sloupcích VRAM/halda)
+	if v.has("msaa"): get_viewport().msaa_3d = int({2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}.get(int(v["msaa"]), Viewport.MSAA_DISABLED))
 	if v.has("trava_unshaded"):   # tráva bez stínového průchodu / stínovaná (louka.gd nastav_unshaded, Havran varianta louka_un)
 		var lou := koren.get_node_or_null("Louka")
 		if lou and lou.has_method("nastav_unshaded"): lou.nastav_unshaded(bool(v["trava_unshaded"])); _louka_un = true
@@ -160,7 +166,7 @@ func _konec() -> void:
 	# měření končí: _process už nic nedělá (12. 11.: běželo dál po trase, na konci úseku „voda“ sáhlo na neexistující
 	# variantu – chyba každý snímek, čas do minusu a kamera se přetahovala s hráčem = obraz poskakoval na místě)
 	trasa = []; set_process(false)
-	get_viewport().scaling_3d_scale = _hra_3d
+	get_viewport().scaling_3d_scale = _hra_3d; get_viewport().msaa_3d = _msaa0
 	var txt := "VÝSLEDEK %s\nvykreslování: %s\n%s\n" % [verze, vykreslovani, Time.get_datetime_string_from_system()]
 	txt += "úsek            3D px       p50   p95   max  záseky  snímků  kreslení  troj M  VRAM MB  >2×p50  proc max  >%.1f ms %%    p99  nejh. 5 %%\n" % _cil_ms
 	for u in useky:
