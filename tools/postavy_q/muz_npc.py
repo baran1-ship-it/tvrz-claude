@@ -275,7 +275,7 @@ def vlasy_dilatace(img):
     zn = a[..., 3] > 0.5
     rgb = a[..., :3] * zn[..., None]
     vah = zn.astype(np.float32)
-    for _ in range(int(vt["dilatace_px"])):
+    for _ in range(int(round(float(vt["dilatace_px"]) * w / 1024.0))):     # dilatace_px pro 1024, umerne sirce
         s = np.zeros_like(rgb)
         n = np.zeros_like(vah)
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):

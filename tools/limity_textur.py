@@ -19,6 +19,9 @@ def limit(rel):
         return 1024 if n.startswith(STROMY) or n.startswith("skala_") else 512
     if p.startswith(("modely/mlyn/", "modely/vetrak/")):
         return 512                    # dil mlyna a vetrny mlyn: 97 textur 1024 = ~250 MB grafiky (mereni 27. 10.), budova do 70 m
+    if p.startswith("modely/postavy/npc/") and "_Hair_" in os.path.basename(p):
+        # Misa 29. 11. (VF Bench: vlasy pod 2048 = papir): vlasy vesnicanu v rozliseni z muz_npc.json (vlasy_2k.py)
+        return int(json.load(open(os.path.join(root, "tools", "postavy_q", "muz_npc.json")))["vlasy_textura"]["rozliseni"])
     if p.startswith(("modely/", "textures/", "obrazky/impostory/")):
         return 1024
     return 0

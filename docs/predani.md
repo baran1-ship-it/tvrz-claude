@@ -1909,3 +1909,7 @@ Hotovo v kódu a datech (testy u každého):
 - **Vydání 28. 11. – pojistka „starý import scény“ (npc_muz_04):** po přestavbě postav Godot jednu sadu nepřeimportoval
   (stejný obsah .gltf, novější .bin). Po každé přestavbě postav: `rm .godot/imported/npc_*_cela.gltf-*.md5`,
   `touch modely/postavy/npc/npc_*_cela.gltf`, pak `godot --import` – teprve potom snímky a vydání.
+- **Vlasy 2048 (29. 11., nezávislá kontrola):** první sestavení mělo 2K PNG, ale Godot je importoval na 1024 –
+  `tools/limity_textur.py` dával všemu v `modely/` `size_limit=1024` (pouští se před každým importem, ruční `.import` nepřežije).
+  Výjimka: vlasy `modely/postavy/npc/*_Hair_*` = `muz_npc.json vlasy_textura.rozliseni`. **Poučení:** u změny rozlišení
+  textury ověřit velikost v `.godot/imported/*.ctex` (hlavička, bajty 8–15), ne jen zdrojové PNG.
