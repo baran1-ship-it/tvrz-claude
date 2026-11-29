@@ -49,7 +49,9 @@ S Míšou česky.
 - **Než se něco vytvoří, hledat hotové** (Míša 28. 10.): Míšin Disk (složka Modely), Poly Haven, ambientCG, Quaternius, Kenney,
   Sketchfab (CC0/CC-BY, autor do titulků), Godot Asset Library, hotové postupy her (KCD2 modding dokumentace Warhorse) –
   vlastní model, textura nebo systém až když nic nesedí (zapsat, kde se hledalo). Kopírovat z her nesmíme, inspiraci ano.
-- Tablet: nikdy MSAA, žádné shadery se screen texture; vždy modely, ne primitiva.
+- Tablet: MSAA 4× jen jako test (Míša 29. 11. podle VF Bench: na dlaždicovém GPU skoro zdarma; dřív „nikdy MSAA“ kvůli
+  úniku paměti 0.57c) – výchozí `kvalita.json msaa_tablet`, o trvalém stavu rozhodne Měřicí trasa zap/vyp + paměť po 10 min;
+  žádné shadery se screen texture; vždy modely, ne primitiva.
 - **Rozlišení 3D** (Míša 6. 11. „plný obraz“, `docs/ZAVER_tablet_grafika.md` §0; Míša 9. 11. po měření 0.99995
   „můžeš snížit rozlišení“): tablet pevně 75 % (`pravidla/svet/kvalita.json` `meritko_3d`), výkon se dál hledá u příčiny
   (záseky skriptů, světla, LOD, rozpočty); automatická kvalita jen v extrému (teplo, dlouhý pokles pod 33,3 ms) a ubírá

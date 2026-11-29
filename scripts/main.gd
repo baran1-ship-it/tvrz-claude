@@ -149,7 +149,10 @@ func _ready() -> void:
 		mereni_on = true                 # test: panel mereni i ve snimcich
 	# 0.59h: unik pameti na tabletu jen pri 3D kresleni (test: bez 3D +0 MB/min), od 0.57c (MSAA 4x + 0,55x):
 	# na tabletu vychozi bez MSAA; obe volby se uplatni od startu (za behu ovladac uz pamet zabral)
-	msaa_on = bool(_cfg.get_value("hra", "msaa", not OS.has_feature("mobile")))
+	# Misa 29. 11. (VF Bench): testovaci MSAA 4x i na tabletu (kvalita.json msaa_tablet, novy klic msaa_klic - stara volba
+	# „vypnuto“ z drivejska se neuplatni)
+	msaa_on = bool(_cfg.get_value("hra", String(Pravidla.cti("kvalita", "msaa_klic")),
+		bool(Pravidla.cti("kvalita", "msaa_tablet")) if OS.has_feature("mobile") else true))
 	fyzika_i = int(_cfg.get_value("hra", "fyzika", 1))
 	snimky_i = int(_cfg.get_value("hra", "snimky", int(Pravidla.cti("kvalita", "snimky_vychozi_mobil")) if OS.has_feature("mobile") else 0))
 	# Misa 18. 11. („zafixuj 30 FPS, at setrime procesor“): ulozena volba z drivejska (volne) se jednou prepise na vychozi
@@ -2133,7 +2136,7 @@ func _save_cfg() -> void:
 	_cfg.set_value("zvuk", "zvuky_vol", zvuky_vol)
 	_cfg.set_value("hra", "mereni", mereni_on)
 	_cfg.set_value("hra", "mereni_fps", mereni_fps)
-	_cfg.set_value("hra", "msaa", msaa_on)
+	_cfg.set_value("hra", String(Pravidla.cti("kvalita", "msaa_klic")), msaa_on)
 	_cfg.set_value("hra", "fyzika", fyzika_i)
 	_cfg.set_value("hra", "snimky", snimky_i)
 	_cfg.set_value("hra", "kvalita_auto", kvalita.zapnuto)
@@ -2192,7 +2195,7 @@ func apply_quality() -> void:
 	# Vulkan (renderer Mobile) na Adreno 8xx: bez MSAA vodorovne pruhy pres obraz (diagnostika 16. 10.);
 	# MSAA 2x je na dlazdicovych GPU skoro zadarmo. Compatibility (OpenGL) beze zmeny.
 	# MSAA 4x i na Compatibility: alfa travy jako pokryti (alpha_to_coverage) misto discard (radce 20:30)
-	vp.msaa_3d = Viewport.MSAA_4X if msaa_on and not OS.has_feature("mobile") else Viewport.MSAA_DISABLED     # tablet nikdy MSAA (CLAUDE.md)
+	vp.msaa_3d = Viewport.MSAA_4X if msaa_on else Viewport.MSAA_DISABLED     # tablet: test Misa 29. 11. (kvalita.json msaa_tablet)
 	var env: Environment = day.env
 	env.ssao_enabled = quality >= 2 and not mobile
 	env.glow_enabled = quality >= 1

@@ -294,9 +294,21 @@ def vlasy_dilatace(img):
 for k in ("telo", "hlava", "vlasy"):
     mat[k] = bpy.data.materials.new(SADA + "_" + k)
     bv = obr(TX[k][0] + ".png")
+    bn = obr(TX[k][1] + ".png")
+    if k == "vlasy" and _tx["vlasy_textura"].get("slozka"):
+        # Misa 29. 11.: vlasy 2048 (vlasy_2k.py) misto 1K, kdyz jsou ve slozce vlasy_textura.slozka
+        d2 = os.path.normpath(os.path.join(TEX, _tx["vlasy_textura"]["slozka"]))
+        for i, jm in enumerate(TX[k][:2]):
+            p2 = os.path.join(d2, jm + ".png")
+            if os.path.exists(p2):
+                if i == 0:
+                    bv = bpy.data.images.load(p2)
+                else:
+                    bn = bpy.data.images.load(p2)
+        print("VLASY textura", bv.size[:] if bv else None, bn.size[:] if bn else None)
     if k == "vlasy" and bv is not None:
         bv = vlasy_dilatace(bv)
-    material(mat[k], bv, obr(TX[k][1] + ".png"), k != "hlava")
+    material(mat[k], bv, bn, k != "hlava")
 
 
 def druh(o):

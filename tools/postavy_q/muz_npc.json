@@ -9,8 +9,11 @@
  ],
  "_nezmensovat": "Misa 26. 11. oci a 27. 11. („vlasy borec na dvore“ - cerne strepy, snimek build/vlasy/tvar_pred.png): karty vlasu po zmenseni (Decimate collapse) ridke a roztrhane, kuze temene prosvita; kusy s temito slovy ve jmene se nezmensuji",
  "vlasy_textura": {
-  "dilatace_px": 24,
-  "alfa_nasobek": 1.35
+  "dilatace_px": 48,
+  "alfa_nasobek": 1.35,
+  "rozliseni": 2048,
+  "slozka": "../tex_vlasy2k",
+  "_29_11": "Misa 29. 11. (VF Bench na tabletu: vlasy pod 2048 = papir, tenke prameny mizi): vlasy z TGA 4096 do 2048 (tools/postavy_q/vlasy_2k.py -> slozka relativne k <tex1k>), dilatace 24 -> 48 px (stejna sirka v UV); telo a hlava dal 1K. VRAM +~2,3 MB na postavu (ETC2 2048 s mipmapami) - NEOVERENO na tablete"
  },
  "_vlasy_textura": "rešerše reserse_animace_postavy_27_11.md kap. 2 (The Witness / Castaño): pod pruhlednou casti textury vlasu byla skoro cerna barva (jas 24/255) - na mipmapach cerne okraje; barva pramenu se roztahne do pruhledne casti (dilatace_px kroku) a alfa x alfa_nasobek (vic pokryti pri orezu 0,5 na mipmapach; odhad, overit snimkem)",
  "vlasy_karty": {
