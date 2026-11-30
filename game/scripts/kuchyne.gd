@@ -17,7 +17,7 @@ var cam: Camera3D
 var th := 0.55
 var ph := 1.0
 var r := 10.5
-var cil := Vector3(0.3, 1.35, 0.2)
+var cil := Vector3(0.3, 1.1, 0.3)
 var cas := 0.0
 
 # ovládání
@@ -481,7 +481,7 @@ func _stitek(text: String, pozadi: Color = Color.WHITE) -> Label3D:
 	l.text = text
 	l.font = Hra.font_nadpis
 	l.font_size = 72
-	l.pixel_size = 0.0045
+	l.pixel_size = 0.0021
 	l.modulate = Hra.INK
 	l.outline_modulate = pozadi
 	l.outline_size = 26
@@ -498,19 +498,19 @@ func _kamera() -> void:
 	add_child(cam)
 	cam.make_current()
 	th = 0.6
-	ph = 1.2
-	r = 3.0
+	ph = 1.05
+	r = 2.6
 	_umisti_kameru()
 
 func _umisti_kameru() -> void:
 	## kamera je uvnitř místnosti a krouží kolem jejího středu
-	ph = clampf(ph, 0.75, 1.75)
-	r = clampf(r, 1.2, 3.6)
+	ph = clampf(ph, 0.55, 1.4)
+	r = clampf(r, 1.0, 2.9)
 	var smer := Vector3(sin(ph) * sin(th), cos(ph), sin(ph) * cos(th))
 	var vzd := r
 	for i in 40:
 		var p := cil + smer * vzd
-		if p.x > -3.75 and p.x < 3.75 and p.z > -2.75 and p.z < 2.75 and p.y > 0.35 and p.y < 2.95:
+		if p.x > -3.0 and p.x < 3.0 and p.z > -2.0 and p.z < 2.0 and p.y > 1.2 and p.y < 2.85:
 			break
 		vzd -= 0.1
 	cam.position = cil + smer * max(vzd, 0.3)
@@ -640,8 +640,8 @@ func nastav_rezim(novy: String) -> void:
 	hud.visible = rezim == "hra"
 	if rezim == "menu":
 		_vycisti_uroven()
-		r = 3.4
-		ph = 1.15
+		r = 2.8
+		ph = 1.1
 		Hra.ambient("amb_ohen", -16.0)
 
 func _vycisti_uroven() -> void:
@@ -694,8 +694,8 @@ func zacni_den(n: int) -> void:
 	_pridej_pavucinu(Vector3(-3.985, 2.97 - 0.375, 2.95 - 0.375), PI / 2)
 	_pridej_skrinku()
 	th = 0.6
-	ph = 1.2
-	r = 3.0
+	ph = 1.05
+	r = 2.6
 	_umisti_kameru()
 	nastav_rezim("hra")
 	_postav_ukoly()
@@ -720,8 +720,8 @@ func _pridej_nadobi(model: String, text: String, pos: Vector3) -> void:
 	u.add_child(hit)
 	hit.position = Vector3(0, 0.4, 0)
 	var st := _stitek(text)
-	st.pixel_size = 0.0045 / 0.4
-	st.position = Vector3(0, 1.4, 0)
+	st.pixel_size = 0.0021 / 0.4
+	st.position = Vector3(0, 0.9, 0)
 	u.add_child(st)
 	var zaz := {"uzel": u, "stitek": st, "hotovo": false}
 	hit.set_meta("obj", zaz)
@@ -769,7 +769,7 @@ func _spawn_bubaka() -> void:
 		_koule(0.025, _svitici(Hra.INK), Vector3(0.2, 0.27, s * 0.07), telo, false)
 	var cedule := _stitek("?", Color.WHITE)
 	cedule.font_size = 96
-	cedule.position = Vector3(0, 0.7, 0)
+	cedule.position = Vector3(0, 0.62, 0)
 	u.add_child(cedule)
 	var hit := _telo_tuk(0.45, "bubak", null)
 	hit.position = Vector3(0, 0.25, 0)
@@ -1197,7 +1197,7 @@ func _process(delta: float) -> void:
 		skrinka_znacka.position.y = 2.25 + sin(cas * 2.5) * 0.05
 	if rezim == "menu":
 		th += delta * 0.09
-		ph = 1.15 + sin(cas * 0.2) * 0.08
+		ph = 1.1 + sin(cas * 0.2) * 0.08
 		_umisti_kameru()
 		return
 	if ui["pauza"].visible or ui["vyhra"].visible or ui["numpad"].visible:
