@@ -768,7 +768,7 @@ func _spawn_bubaka() -> void:
 		_koule(0.05, _svitici(Color.WHITE), Vector3(0.16, 0.27, s * 0.07), telo, false)
 		_koule(0.025, _svitici(Hra.INK), Vector3(0.2, 0.27, s * 0.07), telo, false)
 	var cedule := _stitek("?", Color.WHITE)
-	cedule.font_size = 96
+	cedule.font_size = 140
 	cedule.position = Vector3(0, 0.62, 0)
 	u.add_child(cedule)
 	var hit := _telo_tuk(0.45, "bubak", null)
