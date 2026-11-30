@@ -158,13 +158,13 @@ func _prostredi() -> void:
 	env.background_color = Hra.NOC
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("CFC4F2")
-	env.ambient_light_energy = 0.62
+	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	we.environment = env
 	add_child(we)
 	var slunce := DirectionalLight3D.new()
 	slunce.light_color = Color("FFE6C4")
-	slunce.light_energy = 1.05
+	slunce.light_energy = 0.82
 	slunce.shadow_enabled = true
 	slunce.shadow_blur = 1.5
 	slunce.directional_shadow_max_distance = 22.0
@@ -219,7 +219,7 @@ func _venku() -> void:
 	_sit(q, m, Vector3(1.4, 6, -17), null, false)
 	var snih := PlaneMesh.new()
 	snih.size = Vector2(60, 16)
-	_sit(snih, _mat(Color("C9D4FF"), 1.0), Vector3(1.4, -0.3, -11), null, false)
+	_sit(snih, _mat(Color("7F8CD0"), 1.0), Vector3(1.4, -0.3, -11), null, false)
 	_koule(0.75, _svitici(Color("FFF3C4")), Vector3(4.5, 5.4, -14), null, false)
 	_zare(Color("FFE9A8"), 5.0, Vector3(4.5, 5.4, -13.8), null, 0.55)
 	var jehl := _mat(Color("2BA66F"))
@@ -817,7 +817,7 @@ func _hud() -> void:
 	# úkoly
 	var uk := _panel(Hra.PAPER)
 	uk.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	uk.offset_left = -330
+	uk.offset_left = -396
 	uk.offset_right = -12
 	uk.offset_top = 104
 	root.add_child(uk)
@@ -969,10 +969,12 @@ func _ukol_radek(klic: String, text: String) -> void:
 	s.border_color = Hra.INK
 	kr.add_theme_stylebox_override("panel", s)
 	h.add_child(kr)
-	var l := Hra.popisek(text, 23, Hra.INK, Hra.font_nadpis)
+	var l := Hra.popisek(text, 22, Hra.INK, Hra.font_nadpis)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
 	var n := Hra.popisek("", 15, Hra.MUTE, Hra.font_tucny)
+	n.custom_minimum_size = Vector2(50, 0)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	h.add_child(n)
 	ui["seznam"].add_child(h)
 	ui["u_" + klic] = {"styl": s, "text": l, "n": n}
@@ -1045,7 +1047,7 @@ func _aktualizuj() -> void:
 	if rezim != "hra":
 		return
 	var hlasky := {"podlaha": "Podlaha se blyští!", "stul": "Stůl je čistý!", "okno": "Okno je jako nové!"}
-	var vahy := {"podlaha": 30.0, "stul": 12.0, "okno": 13.0}
+	var vahy := {"podlaha": 35.0, "stul": 15.0, "okno": 15.0}
 	var pct := 0.0
 	for sp in spiny:
 		var v := _postup(sp)
@@ -1061,15 +1063,15 @@ func _aktualizuj() -> void:
 			_vybuch(mi.global_position + Vector3(0, 0.2, 0), 40, 1.6)
 			Hra.zvuk("hotovo", 1.0, 0.0)
 			_toast(hlasky[k])
-	pct += float(pavuciny_hotovo) / 2.0 * 15.0
+	pct += float(pavuciny_hotovo) / 2.0 * 20.0
 	_ukol("pavuciny", pavuciny_hotovo >= 2, str(pavuciny_hotovo) + "/2")
 	pct += float(nadobi_hotovo) / 2.0 * 15.0
 	_ukol("nadobi", nadobi_hotovo >= 2, str(nadobi_hotovo) + "/2")
 	var bub_celkem := int(cfg["bubaci"])
 	if bub_celkem > 0:
-		var vb := float(bubaci_chyceno) / float(bub_celkem)
+		var vb := minf(1.0, float(bubaci_chyceno) / float(bub_celkem))
 		pct = pct * 0.85 + vb * 15.0
-		_ukol("bubaci", bubaci_chyceno >= bub_celkem, str(bubaci_chyceno) + "/" + str(bub_celkem))
+		_ukol("bubaci", bubaci_chyceno >= bub_celkem, str(mini(bubaci_chyceno, bub_celkem)) + "/" + str(bub_celkem))
 	var cele := int(round(pct))
 	ui["mer"].value = cele
 	ui["pct"].text = str(cele) + " %"

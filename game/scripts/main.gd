@@ -556,7 +556,6 @@ func _snimky(slozka: String) -> void:
 	await get_tree().create_timer(4.0).timeout
 	await _foto(slozka, "3_kuchyne")
 	kuchyne.test_stirej(0.5)
-	kuchyne._spawn_bubaka()
 	await get_tree().create_timer(1.0).timeout
 	await _foto(slozka, "4_uklid")
 	kuchyne.test_stirej(1.0)
