@@ -1816,16 +1816,16 @@ func _vec_model(druh: String) -> Node3D:
 
 const VECI := [
 	["talir", "TA·LÍŘ", "drez"], ["miska", "MIS·KA", "drez"], ["kniha", "KNÍŽ·KA", "police"], ["polstar", "POL·ŠTÁŘ", "kreslo"],
-	["kecup", "KE·ČUP", "plast"], ["noviny", "NO·VI·NY", "papir"], ["lahev", "LAH·EV", "sklo"], ["kniha2", "SE·ŠIT", "police"],
-	["krabice", "KRA·BI·CE", "papir"], ["horcice", "HOŘ·ČI·CE", "plast"], ["sklenice", "SKLE·NI·CE", "sklo"],
+	["kecup", "PLAS·TO·VÝ O·BAL\nod ke·ču·pu", "plast"], ["noviny", "STA·RÉ NO·VI·NY", "papir"], ["lahev", "SKLE·NĚ·NÁ LAH·EV", "sklo"], ["kniha2", "SE·ŠIT", "police"],
+	["krabice", "PA·PÍ·RO·VÁ KRA·BI·CE", "papir"], ["horcice", "PLAS·TO·VÝ O·BAL\nod hoř·či·ce", "plast"], ["sklenice", "PRÁZD·NÁ SKLE·NI·CE", "sklo"],
 ]
 const RADY := {
 	"drez": "Špinavé nádobí se myje. Patří do DŘEZU pod oknem.",
 	"police": "Knížky a sešity mají své místo na POLICI u pravého okna.",
 	"kreslo": "Polštář patří zpátky do KŘESLA u kamen.",
-	"plast": "Je to z plastu. Plast patří do ŽLUTÉHO koše PLAST.",
-	"papir": "Je to z papíru. Papír patří do MODRÉHO koše PAPÍR.",
-	"sklo": "Je to ze skla. Sklo patří do ZELENÉHO koše SKLO.",
+	"plast": "Plastový obal je odpad z plastu. Patří do ŽLUTÉHO koše PLAST.",
+	"papir": "Je to odpad z papíru. Papír patří do MODRÉHO koše PAPÍR.",
+	"sklo": "Je to odpad ze skla. Sklo patří do ZELENÉHO koše SKLO.",
 }
 
 func _pridej_veci(pocet: int, seed_: int) -> void:
@@ -1921,7 +1921,7 @@ func _pust(pos: Vector2) -> void:
 	else:
 		Hra.zvuk("pisk", 0.8, -10.0)
 		v["chyby"] = int(v["chyby"]) + 1
-		var t := String(v["nazev"]).replace("·", "") + " sem nepatří. " + String(RADY[v["kat"]])
+		var t := String(v["nazev"]).replace("·", "").replace("\n", " ").to_upper() + " sem nepatří. " + String(RADY[v["kat"]])
 		if int(v["chyby"]) >= 2:
 			t += " Správné místo teď bliká."
 			ukaz_cil(String(v["kat"]))
@@ -1972,7 +1972,7 @@ func uloz_vec(v: Dictionary) -> void:
 		_vybuch(konec, 20, 0.4)
 		Hra.zvuk("cink" if v["kat"] in ["sklo", "drez"] else "ding", 1.0 + veci_hotovo * 0.03, -8.0)
 		veci_hotovo += 1
-		_toast("Správně! " + String(v["nazev"]) + " → " + String(c["stitek"].text))
+		_toast("Správně! " + String(v["nazev"]).replace("\n", " ") + " → " + String(c["stitek"].text))
 		_aktualizuj())
 
 func ukaz_cil(kat: String) -> void:

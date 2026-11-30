@@ -564,7 +564,7 @@ func _snimky(slozka: String) -> void:
 	kuchyne._umisti_kameru()
 	await get_tree().create_timer(0.6).timeout
 	await _foto(slozka, "3c_pohled")
-	kuchyne._rada("KEČUP sem nepatří. " + kuchyne.RADY["plast"] + " Správné místo teď bliká.")
+	kuchyne._rada("PLASTOVÝ OBAL OD KEČUPU sem nepatří. " + kuchyne.RADY["plast"] + " Správné místo teď bliká.")
 	kuchyne.ukaz_cil("plast")
 	kuchyne.th = 2.2
 	kuchyne._umisti_kameru()
