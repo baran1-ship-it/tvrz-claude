@@ -17,7 +17,7 @@ var cam: Camera3D
 var th := 0.55
 var ph := 1.0
 var r := 10.5
-var cil := Vector3(0.9, 0.9, 0.0)
+var cil := Vector3(0.3, 1.35, 0.2)
 var cas := 0.0
 
 # ovládání
@@ -47,6 +47,13 @@ var kombo_posledni := -10.0
 var zvyraznit_do := 0.0
 var stirani_pocet := 0
 var hlasky_hotovo := {}
+var skrinka_uzel: Node3D
+var skrinka_znacka: Node3D
+var skrinka_cil := 3
+var skrinka_hotovo := 0
+var skrinka_otevrena := false
+var skrinka_priklad := {}
+var bubak_priklad := {}
 
 # uzly
 var hud: CanvasLayer
@@ -154,83 +161,113 @@ func _zare(barva: Color, velikost: float, pos: Vector3, rodic: Node3D = null, si
 func _prostredi() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Hra.NOC
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color("160E3D")
+	sm.sky_horizon_color = Color("5A4FC6")
+	sm.ground_bottom_color = Color("2A2460")
+	sm.ground_horizon_color = Color("5A4FC6")
+	sm.sun_angle_max = 0.0
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("CFC4F2")
-	env.ambient_light_energy = 0.45
+	env.ambient_light_color = Color("D9CCF5")
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	we.environment = env
 	add_child(we)
-	var slunce := DirectionalLight3D.new()
-	slunce.light_color = Color("FFE6C4")
-	slunce.light_energy = 0.82
-	slunce.shadow_enabled = true
-	slunce.shadow_blur = 1.5
-	slunce.directional_shadow_max_distance = 22.0
-	slunce.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	add_child(slunce)
-	slunce.look_at_from_position(Vector3(5, 9, 7), Vector3(0, 0, -0.5))
+	# lampa nad stolem – hlavní světlo se stíny
+	var lampa := SpotLight3D.new()
+	lampa.light_color = Color("FFE2B8")
+	lampa.light_energy = 2.4
+	lampa.spot_range = 7.5
+	lampa.spot_angle = 72.0
+	lampa.spot_attenuation = 0.6
+	lampa.shadow_enabled = true
+	lampa.shadow_blur = 1.5
+	lampa.position = Vector3(0.6, 2.75, 0.6)
+	lampa.rotation_degrees = Vector3(-90, 0, 0)
+	add_child(lampa)
+	# měkké doplňkové světlo do celé místnosti
+	var vypln := OmniLight3D.new()
+	vypln.light_color = Color("FFEBD2")
+	vypln.light_energy = 0.7
+	vypln.omni_range = 9.0
+	vypln.position = Vector3(0.0, 2.6, 0.5)
+	add_child(vypln)
 
 func _mistnost() -> void:
-	# podlaha + podstavec
 	_kvadr(Vector3(8, 0.3, 6), _tex_mat(TEX + "podlaha.png", Vector2(1.25, 0.95), 0.6), Vector3(0, -0.15, 0))
-	_kvadr(Vector3(8.4, 0.5, 6.4), _mat(Color("8E5BD6")), Vector3(-0.05, -0.55, -0.05))
 	var stena := _tex_mat(TEX + "tapeta.png", Vector2(3, 1.2))
+	var obklad := _mat(Color("FF8A8A"))
+	var lista := _mat(Color("FFF3DC"))
+	var ram := _mat(Color.WHITE)
+	# zadní stěna s oknem (okno x 0.6–2.2, y 1.4–2.6)
 	_kvadr(Vector3(4.6, 3.2, 0.15), stena, Vector3(-1.7, 1.6, -3.075))
 	_kvadr(Vector3(1.8, 3.2, 0.15), stena, Vector3(3.1, 1.6, -3.075))
 	_kvadr(Vector3(1.6, 1.4, 0.15), stena, Vector3(1.4, 0.7, -3.075))
 	_kvadr(Vector3(1.6, 0.6, 0.15), stena, Vector3(1.4, 2.9, -3.075))
-	_kvadr(Vector3(0.15, 3.2, 6.15), stena, Vector3(-4.075, 1.6, -0.075))
-	var obklad := _mat(Color("FF8A8A"))
-	var lista := _mat(Color("FFF3DC"))
-	_kvadr(Vector3(8.15, 0.95, 0.06), obklad, Vector3(-0.075, 0.48, -2.97))
-	_kvadr(Vector3(0.06, 0.95, 6.05), obklad, Vector3(-3.97, 0.48, -0.02))
-	_kvadr(Vector3(8.15, 0.08, 0.1), lista, Vector3(-0.075, 0.98, -2.95))
-	_kvadr(Vector3(0.1, 0.08, 6.05), lista, Vector3(-3.95, 0.98, -0.02))
-	_kvadr(Vector3(8.3, 0.12, 0.16), lista, Vector3(0.05, 3.22, -3.08))
-	_kvadr(Vector3(0.16, 0.12, 6.3), lista, Vector3(-4.08, 3.22, 0.05))
-	# okno
-	var ram := _mat(Color.WHITE)
+	# levá stěna (kamna)
+	_kvadr(Vector3(0.15, 3.2, 6.3), stena, Vector3(-4.075, 1.6, 0))
+	# pravá stěna s oknem (okno z -0.6–0.8, y 1.4–2.6)
+	_kvadr(Vector3(0.15, 3.2, 2.55), stena, Vector3(4.075, 1.6, -1.875))
+	_kvadr(Vector3(0.15, 3.2, 2.35), stena, Vector3(4.075, 1.6, 1.975))
+	_kvadr(Vector3(0.15, 1.4, 1.4), stena, Vector3(4.075, 0.7, 0.1))
+	_kvadr(Vector3(0.15, 0.6, 1.4), stena, Vector3(4.075, 2.9, 0.1))
+	# přední stěna (dveře)
+	_kvadr(Vector3(8.3, 3.2, 0.15), stena, Vector3(0, 1.6, 3.075))
+	# obklad a lišty dokola
+	_kvadr(Vector3(8.0, 0.95, 0.06), obklad, Vector3(0, 0.48, -2.97))
+	_kvadr(Vector3(8.0, 0.95, 0.06), obklad, Vector3(0, 0.48, 2.97))
+	_kvadr(Vector3(0.06, 0.95, 6.0), obklad, Vector3(-3.97, 0.48, 0))
+	_kvadr(Vector3(0.06, 0.95, 6.0), obklad, Vector3(3.97, 0.48, 0))
+	_kvadr(Vector3(8.0, 0.08, 0.1), lista, Vector3(0, 0.98, -2.95))
+	_kvadr(Vector3(8.0, 0.08, 0.1), lista, Vector3(0, 0.98, 2.95))
+	_kvadr(Vector3(0.1, 0.08, 6.0), lista, Vector3(-3.95, 0.98, 0))
+	_kvadr(Vector3(0.1, 0.08, 6.0), lista, Vector3(3.95, 0.98, 0))
+	# strop s trámy
+	_kvadr(Vector3(8.3, 0.15, 6.3), _mat(Color("F2DDBE")), Vector3(0, 3.275, 0))
+	var tram := _mat(Color("8A5A3B"))
+	for i in 5:
+		_kvadr(Vector3(0.22, 0.22, 6.0), tram, Vector3(-3.2 + i * 1.6, 3.09, 0))
+	_kvadr(Vector3(8.0, 0.14, 0.14), lista, Vector3(0, 3.13, -2.93))
+	_kvadr(Vector3(8.0, 0.14, 0.14), lista, Vector3(0, 3.13, 2.93))
+	# rámy oken
 	_kvadr(Vector3(1.9, 0.12, 0.3), ram, Vector3(1.4, 1.37, -2.97))
 	_kvadr(Vector3(1.8, 0.1, 0.24), ram, Vector3(1.4, 2.63, -3.05))
 	_kvadr(Vector3(0.1, 1.3, 0.24), ram, Vector3(0.6, 2.0, -3.05))
 	_kvadr(Vector3(0.1, 1.3, 0.24), ram, Vector3(2.2, 2.0, -3.05))
 	_kvadr(Vector3(0.06, 1.2, 0.08), ram, Vector3(1.4, 2.0, -3.06))
 	_kvadr(Vector3(1.6, 0.06, 0.08), ram, Vector3(1.4, 2.0, -3.06))
+	_kvadr(Vector3(0.3, 0.12, 1.5), ram, Vector3(3.97, 1.37, 0.1))
+	_kvadr(Vector3(0.24, 0.1, 1.4), ram, Vector3(4.05, 2.63, 0.1))
+	_kvadr(Vector3(0.24, 1.3, 0.1), ram, Vector3(4.05, 2.0, -0.6))
+	_kvadr(Vector3(0.24, 1.3, 0.1), ram, Vector3(4.05, 2.0, 0.8))
+	_kvadr(Vector3(0.08, 1.2, 0.06), ram, Vector3(4.06, 2.0, 0.1))
+	_kvadr(Vector3(0.08, 0.06, 1.4), ram, Vector3(4.06, 2.0, 0.1))
+	# závěsná lampa nad stolem
+	_valec(0.012, 0.012, 0.45, _mat(Hra.INK), Vector3(0.6, 2.97, 0.6), null, 6)
+	_valec(0.32, 0.07, 0.26, _mat(Hra.CORAL, 0.5), Vector3(0.6, 2.66, 0.6))
+	_koule(0.09, _svitici(Color("FFF1C9")), Vector3(0.6, 2.53, 0.6), null, false)
+	_zare(Color("FFD98A"), 1.3, Vector3(0.6, 2.5, 0.6), null, 0.75)
 
 func _venku() -> void:
-	# obloha jako velká plocha s přechodem
-	var g := Gradient.new()
-	g.set_color(0, Color("160E3D"))
-	g.set_color(1, Color("6A5FD6"))
-	g.add_point(0.55, Color("33278A"))
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.fill_from = Vector2(0, 0)
-	gt.fill_to = Vector2(0, 1)
-	gt.width = 8
-	gt.height = 128
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = gt
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var q := QuadMesh.new()
-	q.size = Vector2(70, 26)
-	_sit(q, m, Vector3(1.4, 6, -17), null, false)
+	var snih_m := _mat(Color("8E9BDA"), 1.0)
 	var snih := PlaneMesh.new()
-	snih.size = Vector2(60, 16)
-	_sit(snih, _mat(Color("7F8CD0"), 1.0), Vector3(1.4, -0.3, -11), null, false)
-	_koule(0.75, _svitici(Color("FFF3C4")), Vector3(4.5, 5.4, -14), null, false)
-	_zare(Color("FFE9A8"), 5.0, Vector3(4.5, 5.4, -13.8), null, 0.55)
+	snih.size = Vector2(80, 80)
+	_sit(snih, snih_m, Vector3(0, -0.35, 0), null, false)
+	_koule(0.75, _svitici(Color("FFF3C4")), Vector3(5.5, 7.0, -16), null, false)
+	_zare(Color("FFE9A8"), 5.0, Vector3(5.5, 7.0, -15.8), null, 0.55)
 	var jehl := _mat(Color("2BA66F"))
-	for p in [[0.1, -6.0, 1.0], [2.8, -5.4, 0.8], [4.6, -8.0, 1.2], [-1.0, -8.5, 1.1], [1.6, -9.5, 0.9], [-3.0, -6.5, 1.0], [6.0, -6.0, 0.9]]:
+	var stromy := [[0.1, -6.0, 1.0], [2.8, -5.4, 0.8], [4.6, -8.0, 1.2], [-1.0, -8.5, 1.1], [1.6, -9.5, 0.9], [7.0, -1.5, 1.0], [8.5, 1.8, 1.2], [10.0, -0.2, 0.9], [7.5, 4.0, 1.0]]
+	for p in stromy:
 		var sx: float = p[2]
 		for k in 3:
-			_valec((0.8 - k * 0.2) * sx, 0.0, 1.0 * sx, jehl, Vector3(p[0], (0.25 + k * 0.55) * sx - 0.3, p[1]), null, 8)
-		_valec(0.3 * sx, 0.0, 0.3 * sx, _mat(Color.WHITE), Vector3(p[0], 1.7 * sx - 0.3, p[1]), null, 8)
-	# vzdálená chaloupka se světlem v okně
+			_valec((0.8 - k * 0.2) * sx, 0.0, 1.0 * sx, jehl, Vector3(p[0], (0.25 + k * 0.55) * sx - 0.35, p[1]), null, 8)
+		_valec(0.3 * sx, 0.0, 0.3 * sx, _mat(Color.WHITE), Vector3(p[0], 1.7 * sx - 0.35, p[1]), null, 8)
 	var dum := Node3D.new()
-	dum.position = Vector3(-1.6, -0.3, -11)
+	dum.position = Vector3(-1.6, -0.35, -11)
 	add_child(dum)
 	_kvadr(Vector3(1.6, 1.1, 1.2), _mat(Color("FF8A8A")), Vector3(0, 0.55, 0), dum)
 	var strecha := _valec(1.25, 0.0, 0.8, _mat(Color.WHITE), Vector3(0, 1.5, 0), dum, 4)
@@ -239,35 +276,35 @@ func _venku() -> void:
 	okno.size = Vector2(0.35, 0.35)
 	_sit(okno, _svitici(Color("FFD36B")), Vector3(0.3, 0.6, 0.61), dum, false)
 	_zare(Color("FFC93C"), 1.4, Vector3(0.3, 0.6, 0.75), dum, 0.7)
-	# hvězdy na obloze
-	for i in 60:
-		var s := _koule(0.05, _svitici(Color("FFF6C8")), Vector3(randf_range(-10, 12), randf_range(4, 12), randf_range(-16, -14)), null, false)
-		s.scale = Vector3.ONE * randf_range(0.6, 1.6)
-	# padající sníh
-	var cp := CPUParticles3D.new()
-	cp.amount = 220
-	cp.lifetime = 9.0
-	cp.preprocess = 9.0
-	cp.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	cp.emission_box_extents = Vector3(6, 0.2, 4)
-	cp.position = Vector3(1.4, 5.5, -7.5)
-	cp.direction = Vector3(0, -1, 0)
-	cp.spread = 15.0
-	cp.gravity = Vector3(0.15, -0.25, 0)
-	cp.initial_velocity_min = 0.3
-	cp.initial_velocity_max = 0.6
-	cp.scale_amount_min = 0.6
-	cp.scale_amount_max = 1.2
-	var vq := QuadMesh.new()
-	vq.size = Vector2(0.09, 0.09)
-	var vm := StandardMaterial3D.new()
-	vm.albedo_texture = load(TEX + "vlocka.png")
-	vm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	vm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	vm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	vq.material = vm
-	cp.mesh = vq
-	add_child(cp)
+	for i in 90:
+		var a := randf() * TAU
+		var d := randf_range(16.0, 22.0)
+		_koule(0.06, _svitici(Color("FFF6C8")), Vector3(cos(a) * d, randf_range(5, 14), sin(a) * d), null, false)
+	for kde in [[Vector3(1.4, 5.5, -7.5), Vector3(6, 0.2, 4)], [Vector3(8.5, 5.5, 0.5), Vector3(4, 0.2, 5)]]:
+		var cp := CPUParticles3D.new()
+		cp.amount = 160
+		cp.lifetime = 9.0
+		cp.preprocess = 9.0
+		cp.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		cp.emission_box_extents = kde[1]
+		cp.position = kde[0]
+		cp.direction = Vector3(0, -1, 0)
+		cp.spread = 15.0
+		cp.gravity = Vector3(0.15, -0.25, 0)
+		cp.initial_velocity_min = 0.3
+		cp.initial_velocity_max = 0.6
+		cp.scale_amount_min = 0.6
+		cp.scale_amount_max = 1.2
+		var vq := QuadMesh.new()
+		vq.size = Vector2(0.09, 0.09)
+		var vm := StandardMaterial3D.new()
+		vm.albedo_texture = load(TEX + "vlocka.png")
+		vm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		vm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		vm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		vq.material = vm
+		cp.mesh = vq
+		add_child(cp)
 
 func _kamna() -> void:
 	var k := _kvadr(Vector3(1.0, 1.9, 1.2), _tex_mat(TEX + "kachle.png", Vector2(1, 1), 0.35), Vector3(-3.45, 0.95, 0.9))
@@ -301,7 +338,7 @@ func _modely() -> void:
 	_model("kitchencounter_straight_A_backsplash", Vector3(-0.25, 0, -2.25))
 	_model("kitchencounter_sink", Vector3(1.25, 0, -2.25))
 	_model("kitchencabinet", Vector3(-1.75, 0, -3.0))
-	_model("kitchencabinet", Vector3(-0.25, 0, -3.0))
+	skrinka_uzel = _model("kitchencabinet", Vector3(-0.25, 0, -3.0))
 	_model("pot_A", Vector3(-3.35, 0.91, -2.2), 0.3, 0.5)
 	_model("jar_A_medium", Vector3(-0.55, 0.9, -2.5), 0.0, 0.55)
 	_model("jar_B_small", Vector3(-0.15, 0.9, -2.55), 0.0, 0.55)
@@ -310,10 +347,14 @@ func _modely() -> void:
 	_model("chair_A_wood", Vector3(0.6, 0, 1.6), PI)
 	_model("chair_A_wood", Vector3(1.65, 0, 0.6), -PI / 2)
 	_model("rug_oval_A", Vector3(0.6, 0.002, 0.6), 0.0, 1.0)
-	_model("armchair_pillows", Vector3(-2.95, 0, 2.35), PI / 2 + 0.5)
-	_model("shelf_B_small_decorated", Vector3(-4.0, 1.75, 2.3), PI / 2, 0.8)
+	_model("armchair_pillows", Vector3(-2.95, 0, 2.3), PI / 2 + 0.5)
+	_model("lamp_standing", Vector3(-3.55, 0, 2.6), 0.0, 0.6)
+	_model("shelf_B_small_decorated", Vector3(-4.0, 1.75, 2.0), PI / 2, 0.8)
 	_model("pictureframe_large_A", Vector3(-4.0, 1.95, -1.1), PI / 2, 0.7)
+	_model("pictureframe_large_A", Vector3(4.0, 1.9, -2.0), -PI / 2, 0.6)
 	_model("crate_carrots", Vector3(-0.85, 0, -0.95), 0.4, 0.42)
+	_model("cabinet_medium_decorated", Vector3(-0.9, 0, 2.62), PI)
+	_model("door_A", Vector3(2.4, 0, 2.95), PI)
 
 func _vyzdoba() -> void:
 	# adventní věnec – zapálená první svíčka
@@ -452,16 +493,27 @@ func _stitek(text: String, pozadi: Color = Color.WHITE) -> Label3D:
 
 func _kamera() -> void:
 	cam = Camera3D.new()
-	cam.fov = 42.0
+	cam.fov = 70.0
+	cam.near = 0.05
 	add_child(cam)
 	cam.make_current()
+	th = 0.6
+	ph = 1.2
+	r = 3.0
 	_umisti_kameru()
 
 func _umisti_kameru() -> void:
-	th = clamp(th, -0.25, 1.35)
-	ph = clamp(ph, 0.55, 1.3)
-	r = clamp(r, 5.5, 14.0)
-	cam.position = cil + Vector3(r * sin(ph) * sin(th), r * cos(ph), r * sin(ph) * cos(th))
+	## kamera je uvnitř místnosti a krouží kolem jejího středu
+	ph = clampf(ph, 0.75, 1.75)
+	r = clampf(r, 1.2, 3.6)
+	var smer := Vector3(sin(ph) * sin(th), cos(ph), sin(ph) * cos(th))
+	var vzd := r
+	for i in 40:
+		var p := cil + smer * vzd
+		if p.x > -3.75 and p.x < 3.75 and p.z > -2.75 and p.z < 2.75 and p.y > 0.35 and p.y < 2.95:
+			break
+		vzd -= 0.1
+	cam.position = cil + smer * max(vzd, 0.3)
 	cam.look_at(cil, Vector3.UP)
 
 # ======================================================================
@@ -588,9 +640,9 @@ func nastav_rezim(novy: String) -> void:
 	hud.visible = rezim == "hra"
 	if rezim == "menu":
 		_vycisti_uroven()
-		r = 11.5
-		ph = 0.95
-		Hra.ambient("amb_ohen", -14.0)
+		r = 3.4
+		ph = 1.15
+		Hra.ambient("amb_ohen", -16.0)
 
 func _vycisti_uroven() -> void:
 	for sp in spiny:
@@ -608,6 +660,10 @@ func _vycisti_uroven() -> void:
 		if is_instance_valid(b["uzel"]):
 			b["uzel"].queue_free()
 	bubaci.clear()
+	if is_instance_valid(skrinka_znacka):
+		skrinka_znacka.queue_free()
+	skrinka_znacka = null
+	dotyky.clear()
 
 func zacni_den(n: int) -> void:
 	den = n
@@ -617,26 +673,29 @@ func zacni_den(n: int) -> void:
 	nadobi_hotovo = 0
 	pavuciny_hotovo = 0
 	bubaci_chyceno = 0
-	bubaci_zbyva = int(cfg["bubaci"])
-	bubak_timer = 2.5
+	bubak_timer = 2.0
 	kombo = 1
 	kombo_max = 1
 	kombo_davka = 0.0
 	stirani_pocet = 0
-	hlasky_hotovo = {}
 	zbyva_cas = float(cfg["cas"])
 	cas_bonus = zbyva_cas > 0.0
+	skrinka_cil = int(cfg["skrinka"])
+	skrinka_hotovo = 0
+	skrinka_otevrena = false
+	bubak_priklad = {}
 	var sd: int = cfg["seed"]
 	_vytvor_spinu("podlaha", 7.6, 5.6, Vector3(0, 0.03, 0.1), Vector3.ZERO, 75, sd, [0, 1, 2])
 	_vytvor_spinu("stul", 1.45, 1.45, Vector3(0.6, 0.757, 0.6), Vector3.ZERO, 14, sd + 1, [0, 1, 2])
 	_vytvor_spinu("okno", 1.5, 1.18, Vector3(1.4, 2.0, -2.995), Vector3(PI / 2, 0, 0), 26, sd + 2, [3, 4, 2])
 	_pridej_nadobi("plate_dirty", "TA·LÍŘ", Vector3(0.1, 0.755, 1.05))
 	_pridej_nadobi("bowl_dirty", "MIS·KA", Vector3(1.1, 0.755, 0.15))
-	_pridej_pavucinu(Vector3(-3.98 + 0.375, 3.15 - 0.375, -2.985), 0.0)
-	_pridej_pavucinu(Vector3(-3.985, 3.15 - 0.375, 2.95 - 0.375), PI / 2)
-	th = 0.55
-	ph = 1.0
-	r = 10.5
+	_pridej_pavucinu(Vector3(-3.98 + 0.375, 2.97 - 0.375, -2.985), 0.0)
+	_pridej_pavucinu(Vector3(-3.985, 2.97 - 0.375, 2.95 - 0.375), PI / 2)
+	_pridej_skrinku()
+	th = 0.6
+	ph = 1.2
+	r = 3.0
 	_umisti_kameru()
 	nastav_rezim("hra")
 	_postav_ukoly()
@@ -645,11 +704,14 @@ func zacni_den(n: int) -> void:
 	ui["cas"].get_parent().visible = cas_bonus
 	ui["vyhra"].visible = false
 	ui["pauza"].visible = false
+	ui["numpad"].visible = false
+	ui["bubak_karta"].visible = int(cfg["bubaci"]) > 0
 	ui["napoveda"].modulate.a = 1.0
-	_nastav_nastroj("hadr")
+	if int(cfg["bubaci"]) > 0:
+		_novy_bubak_priklad()
 	_aktualizuj()
 	Hra.hudba("hudba_hra")
-	Hra.ambient("amb_ohen", -16.0)
+	Hra.ambient("amb_ohen", -18.0)
 	_toast(cfg["popis"])
 
 func _pridej_nadobi(model: String, text: String, pos: Vector3) -> void:
@@ -692,7 +754,7 @@ func _pridej_pavucinu(pos: Vector3, rot_y: float) -> void:
 
 func _spawn_bubaka() -> void:
 	var u := Node3D.new()
-	var kraje := [Vector3(-3.4, 0, -1.2), Vector3(-2.0, 0, 2.6), Vector3(3.4, 0, 2.4), Vector3(3.4, 0, 0.0), Vector3(0.0, 0, 2.7)]
+	var kraje := [Vector3(-3.4, 0, -1.2), Vector3(-2.0, 0, 2.4), Vector3(3.4, 0, 2.2), Vector3(3.4, 0, 0.0), Vector3(0.5, 0, 2.4)]
 	u.position = kraje[randi() % kraje.size()]
 	add_child(u)
 	var telo := Node3D.new()
@@ -705,15 +767,25 @@ func _spawn_bubaka() -> void:
 	for s in [-1, 1]:
 		_koule(0.05, _svitici(Color.WHITE), Vector3(0.16, 0.27, s * 0.07), telo, false)
 		_koule(0.025, _svitici(Hra.INK), Vector3(0.2, 0.27, s * 0.07), telo, false)
-	var hit := _telo_tuk(0.42, "bubak", null)
-	hit.position = Vector3(0, 0.2, 0)
+	var cedule := _stitek("?", Color.WHITE)
+	cedule.font_size = 96
+	cedule.position = Vector3(0, 0.7, 0)
+	u.add_child(cedule)
+	var hit := _telo_tuk(0.45, "bubak", null)
+	hit.position = Vector3(0, 0.25, 0)
 	u.add_child(hit)
-	var zaz := {"uzel": u, "telo": telo, "cil": _nahodny_cil(), "rychlost": randf_range(0.9, 1.4), "faze": randf() * 10.0, "hotovo": false}
+	var zaz := {"uzel": u, "telo": telo, "cedule": cedule, "cislo": 0, "cil": _nahodny_cil(), "rychlost": randf_range(0.7, 1.1), "faze": randf() * 10.0, "hotovo": false}
 	hit.set_meta("obj", zaz)
 	bubaci.append(zaz)
+	# číslo: pokud žádný živý bubák nemá správný výsledek, dostane ho tenhle
+	var ma_spravny := false
+	for b in bubaci:
+		if not b["hotovo"] and b != zaz and int(b["cislo"]) == int(bubak_priklad.get("vysledek", -1)):
+			ma_spravny = true
+	_nastav_cislo(zaz, int(bubak_priklad.get("vysledek", 0)) if not ma_spravny else Hra.spatna_odpoved(int(bubak_priklad.get("vysledek", 10))))
 	u.scale = Vector3.ONE * 0.01
 	create_tween().tween_property(u, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Hra.zvuk("pisk", randf_range(0.9, 1.2), -3.0)
+	Hra.zvuk("pisk", randf_range(0.9, 1.1), -8.0)
 
 func _nahodny_cil() -> Vector3:
 	for i in 10:
@@ -748,7 +820,6 @@ func _hud() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(root)
 	ui["root"] = root
-	# horní lišta
 	var lista := _panel(Hra.PAPER)
 	lista.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	lista.offset_left = 12
@@ -772,7 +843,7 @@ func _hud() -> void:
 	hb.add_child(mer)
 	mer.add_child(Hra.popisek("Čistota", 20, Hra.INK, Hra.font_tucny))
 	var pb := ProgressBar.new()
-	pb.custom_minimum_size = Vector2(300, 26)
+	pb.custom_minimum_size = Vector2(280, 26)
 	pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pb.show_percentage = false
 	var bg := StyleBoxFlat.new()
@@ -808,12 +879,26 @@ func _hud() -> void:
 	var pauza := Hra.tlacitko("II", Color.WHITE, 24, 64)
 	pauza.pressed.connect(_pauza)
 	hb.add_child(pauza)
-	# časovač (den 3)
+	# časovač
 	var cp := _panel(Hra.CORAL, 30)
 	cp.position = Vector2(24, 104)
 	root.add_child(cp)
-	ui["cas"] = Hra.popisek("3:00", 30, Color.WHITE, Hra.font_nadpis)
+	ui["cas"] = Hra.popisek("4:00", 30, Color.WHITE, Hra.font_nadpis)
 	cp.add_child(ui["cas"])
+	# karta s příkladem pro bubáky
+	var bk := _panel(Hra.GOLD, 24)
+	bk.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bk.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bk.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bk.offset_bottom = -18
+	root.add_child(bk)
+	var bkh := HBoxContainer.new()
+	bkh.add_theme_constant_override("separation", 14)
+	bk.add_child(bkh)
+	bkh.add_child(Hra.popisek("Chyť bu·bá·ka s vý·sled·kem:", 24, Hra.INK, Hra.font_nadpis))
+	ui["bubak_priklad"] = Hra.popisek("7 · 8 = ?", 38, Hra.INK, Hra.font_nadpis)
+	bkh.add_child(ui["bubak_priklad"])
+	ui["bubak_karta"] = bk
 	# úkoly
 	var uk := _panel(Hra.PAPER)
 	uk.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -838,34 +923,17 @@ func _hud() -> void:
 	var kde := Hra.tlacitko("Kde je špína?", Hra.GOLD, 18)
 	kde.pressed.connect(func():
 		zvyraznit_do = cas + 2.2
-		Hra.zvuk("trpyt", 1.0, -6.0))
+		Hra.zvuk("trpyt", 1.0, -10.0))
 	tl.add_child(kde)
-	# nástroje dole
-	var nb := _panel(Hra.PAPER, 28)
-	nb.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	nb.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	nb.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	nb.offset_bottom = -16
-	root.add_child(nb)
-	var nhb := HBoxContainer.new()
-	nhb.add_theme_constant_override("separation", 10)
-	nb.add_child(nhb)
-	ui["t_hadr"] = Hra.tlacitko("Hadr", Hra.CORAL, 26, 170, Color.WHITE)
-	ui["t_otacet"] = Hra.tlacitko("Otáčet", Color.WHITE, 26, 170)
-	ui["t_hadr"].pressed.connect(func(): _nastav_nastroj("hadr"))
-	ui["t_otacet"].pressed.connect(func(): _nastav_nastroj("otacet"))
-	nhb.add_child(ui["t_hadr"])
-	nhb.add_child(ui["t_otacet"])
 	# nápověda
-	var nap := Hra.obrys(Hra.popisek("Táhni prstem po špíně · ťukni na nádobí a pavučiny", 19, Color.WHITE, Hra.font_tucny), Hra.INK, 10)
+	var nap := Hra.obrys(Hra.popisek("Táhni po špíně = utírání · táhni jinde = rozhlížení · dva prsty = přiblížení", 18, Color.WHITE, Hra.font_tucny), Hra.INK, 10)
 	nap.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	nap.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	nap.offset_bottom = -118
-	nap.offset_top = -150
+	nap.offset_bottom = -110
+	nap.offset_top = -140
 	nap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(nap)
 	ui["napoveda"] = nap
-	# kombo
 	var ko := Hra.obrys(Hra.popisek("KOMBO ×2!", 72, Hra.GOLD, Hra.font_nadpis), Hra.INK, 22)
 	ko.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	ko.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -874,7 +942,6 @@ func _hud() -> void:
 	ko.modulate.a = 0.0
 	root.add_child(ko)
 	ui["kombo"] = ko
-	# toast
 	var to := _panel(Hra.GOLD, 18)
 	to.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	to.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -885,6 +952,7 @@ func _hud() -> void:
 	ui["toast_l"] = Hra.popisek("", 26, Hra.INK, Hra.font_nadpis)
 	to.add_child(ui["toast_l"])
 	ui["toast"] = to
+	_hud_numpad(root)
 	_hud_vyhra(root)
 	_hud_pauza(root)
 
@@ -987,6 +1055,7 @@ func _postav_ukoly() -> void:
 	_ukol_radek("okno", "U·myj ok·no")
 	_ukol_radek("pavuciny", "Smeť pa·vu·či·ny")
 	_ukol_radek("nadobi", "Dej ná·do·bí do dře·zu")
+	_ukol_radek("skrinka", "O·de·mkni skříň·ku (?)")
 	if int(cfg["bubaci"]) > 0:
 		_ukol_radek("bubaci", "Chyť pra·cho·vé bu·bá·ky")
 
@@ -999,24 +1068,16 @@ func _ukol(klic: String, hotovo: bool, popis: String) -> void:
 	u["text"].add_theme_color_override("font_color", Color("9A93B5") if hotovo else Hra.INK)
 
 func _precti_ukoly() -> void:
-	var t := "Setři podlahu. Setři stůl. Umyj okno. Smeť pavučiny. Dej nádobí do dřezu."
+	var t := "Setři podlahu. Setři stůl. Umyj okno. Smeť pavučiny. Dej nádobí do dřezu. Odemkni skříňku s otazníkem."
 	if int(cfg.get("bubaci", 0)) > 0:
-		t += " Chyť prachové bubáky."
+		t += " Chyť bubáka s výsledkem: " + String(bubak_priklad.get("cteni", ""))
+	if ui["numpad"].visible:
+		t = String(skrinka_priklad.get("cteni", ""))
 	if not Hra.precti(t):
 		_toast("Čtení nahlas tu nejde")
 
-func _nastav_nastroj(n: String) -> void:
-	nastroj = n
-	var a: Button = ui["t_hadr"]
-	var b: Button = ui["t_otacet"]
-	for pair in [[a, n == "hadr"], [b, n == "otacet"]]:
-		var btn: Button = pair[0]
-		var akt: bool = pair[1]
-		var barva := Hra.CORAL if akt else Color.WHITE
-		btn.add_theme_stylebox_override("normal", Hra.styl(barva))
-		btn.add_theme_stylebox_override("hover", Hra.styl(barva.lightened(0.08)))
-		for st in ["font_color", "font_hover_color", "font_pressed_color"]:
-			btn.add_theme_color_override(st, Color.WHITE if akt else Hra.INK)
+func _nastav_nastroj(_n: String) -> void:
+	pass
 
 func _toast(text: String) -> void:
 	ui["toast_l"].text = text
@@ -1047,7 +1108,7 @@ func _aktualizuj() -> void:
 	if rezim != "hra":
 		return
 	var hlasky := {"podlaha": "Podlaha se blyští!", "stul": "Stůl je čistý!", "okno": "Okno je jako nové!"}
-	var vahy := {"podlaha": 35.0, "stul": 15.0, "okno": 15.0}
+	var vahy := {"podlaha": 30.0, "stul": 12.0, "okno": 12.0}
 	var pct := 0.0
 	for sp in spiny:
 		var v := _postup(sp)
@@ -1061,17 +1122,21 @@ func _aktualizuj() -> void:
 			tw.tween_property(sp["mat"], "albedo_color:a", 0.0, 0.5)
 			tw.tween_callback(mi.hide)
 			_vybuch(mi.global_position + Vector3(0, 0.2, 0), 40, 1.6)
-			Hra.zvuk("hotovo", 1.0, 0.0)
+			Hra.zvuk("hotovo", 1.0, -4.0)
 			_toast(hlasky[k])
-	pct += float(pavuciny_hotovo) / 2.0 * 20.0
+	pct += float(pavuciny_hotovo) / 2.0 * 14.0
 	_ukol("pavuciny", pavuciny_hotovo >= 2, str(pavuciny_hotovo) + "/2")
-	pct += float(nadobi_hotovo) / 2.0 * 15.0
+	pct += float(nadobi_hotovo) / 2.0 * 14.0
 	_ukol("nadobi", nadobi_hotovo >= 2, str(nadobi_hotovo) + "/2")
+	pct += float(skrinka_hotovo) / float(max(1, skrinka_cil)) * 18.0
+	_ukol("skrinka", skrinka_otevrena, str(skrinka_hotovo) + "/" + str(skrinka_cil))
 	var bub_celkem := int(cfg["bubaci"])
 	if bub_celkem > 0:
 		var vb := minf(1.0, float(bubaci_chyceno) / float(bub_celkem))
 		pct = pct * 0.85 + vb * 15.0
 		_ukol("bubaci", bubaci_chyceno >= bub_celkem, str(mini(bubaci_chyceno, bub_celkem)) + "/" + str(bub_celkem))
+		if bubaci_chyceno >= bub_celkem:
+			ui["bubak_karta"].visible = false
 	var cele := int(round(pct))
 	ui["mer"].value = cele
 	ui["pct"].text = str(cele) + " %"
@@ -1116,7 +1181,6 @@ func _vyhra() -> void:
 
 func _process(delta: float) -> void:
 	cas += delta
-	# animace prostředí
 	var fl := sin(cas * 9.0) * 0.25 + sin(cas * 23.0) * 0.15
 	ohen_svetlo.light_energy = 1.6 + fl
 	ohen_zare.transparency = 0.3 - fl * 0.3
@@ -1129,44 +1193,44 @@ func _process(delta: float) -> void:
 	hvezda.rotation.z = sin(cas * 1.3) * 0.15
 	mourek_hlava.rotation.z = sin(cas * 0.8) * 0.1
 	mourek_ocas.rotation.y = sin(cas * 1.6) * 0.3
+	if is_instance_valid(skrinka_znacka):
+		skrinka_znacka.position.y = 2.25 + sin(cas * 2.5) * 0.05
 	if rezim == "menu":
-		th = 0.45 + sin(cas * 0.12) * 0.45
+		th += delta * 0.09
+		ph = 1.15 + sin(cas * 0.2) * 0.08
 		_umisti_kameru()
 		return
-	if ui["pauza"].visible or ui["vyhra"].visible:
+	if ui["pauza"].visible or ui["vyhra"].visible or ui["numpad"].visible:
 		return
-	# zvýraznění špíny
 	var hl := 0.0
 	if cas < zvyraznit_do:
 		hl = 0.5 + 0.5 * sin(cas * 10.0)
 	for sp in spiny:
 		sp["mat"].emission_energy_multiplier = hl * 1.4
-	# kombo vyprchá
 	if kombo > 1 and cas - kombo_posledni > 1.3:
 		kombo = 1
 		kombo_davka = 0.0
 		Hra.hudba_vyska(1.0)
-	# časovač
 	if cas_bonus and not dokonceno:
 		var pred := zbyva_cas
 		zbyva_cas = max(0.0, zbyva_cas - delta)
 		var s := int(ceil(zbyva_cas))
 		ui["cas"].text = "%d:%02d" % [s / 60, s % 60]
 		if zbyva_cas <= 10.0 and int(ceil(pred)) != s and s > 0:
-			Hra.zvuk("tik", 1.2, -2.0)
+			Hra.zvuk("tik", 1.0, -8.0)
 		if zbyva_cas <= 0.0 and pred > 0.0:
 			_toast("Čas vypršel – dokonči to v klidu")
 			ui["cas"].text = "0:00"
-	# bubáci
-	if bubaci_zbyva > 0:
+	# bubáci: drž 2–3 živé, dokud nejsou všichni chyceni
+	var bub_celkem := int(cfg.get("bubaci", 0))
+	if bub_celkem > 0 and bubaci_chyceno < bub_celkem:
 		bubak_timer -= delta
 		var zivi := 0
 		for b in bubaci:
 			if not b["hotovo"]:
 				zivi += 1
-		if bubak_timer <= 0.0 and zivi < 2:
-			bubaci_zbyva -= 1
-			bubak_timer = randf_range(4.0, 8.0)
+		if bubak_timer <= 0.0 and zivi < 3:
+			bubak_timer = randf_range(2.0, 4.0) if zivi >= 1 else 0.8
 			_spawn_bubaka()
 	for b in bubaci:
 		if b["hotovo"]:
@@ -1187,17 +1251,22 @@ func _process(delta: float) -> void:
 #  VSTUP
 # ======================================================================
 func _unhandled_input(event: InputEvent) -> void:
-	if rezim != "hra" or ui["pauza"].visible or ui["vyhra"].visible:
+	if rezim != "hra" or ui["pauza"].visible or ui["vyhra"].visible or ui["numpad"].visible:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			dotyky[event.index] = event.position
+			var stirat := false
+			if dotyky.is_empty():
+				stirat = not _paprsek(event.position, 1).is_empty()
+			dotyky[event.index] = {"pos": event.position, "stirat": stirat}
 			pohyb = 0.0
 			if dotyky.size() == 2:
 				var v: Array = dotyky.values()
-				pinch0 = (v[0] - v[1]).length()
+				pinch0 = (v[0]["pos"] - v[1]["pos"]).length()
 				pinch_r = r
-			if dotyky.size() == 1 and nastroj == "hadr":
+				for d in dotyky.values():
+					d["stirat"] = false
+			if stirat:
 				_stirej(event.position)
 			ui["napoveda"].modulate.a = 0.0
 		else:
@@ -1210,20 +1279,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not dotyky.has(event.index):
 			return
 		pohyb += event.relative.length()
-		dotyky[event.index] = event.position
+		var dd: Dictionary = dotyky[event.index]
+		dd["pos"] = event.position
 		if dotyky.size() >= 2:
 			var v: Array = dotyky.values()
-			var d: float = (v[0] - v[1]).length()
+			var d: float = (v[0]["pos"] - v[1]["pos"]).length()
 			if pinch0 > 0.0 and d > 0.0:
 				r = pinch_r * pinch0 / d
-				_umisti_kameru()
-			return
-		if nastroj == "otacet":
-			th -= event.relative.x * 0.006
-			ph -= event.relative.y * 0.005
+			th -= event.relative.x * 0.0025
+			ph -= event.relative.y * 0.002
 			_umisti_kameru()
-		else:
+			return
+		if dd["stirat"]:
 			_stirej(event.position)
+		else:
+			th -= event.relative.x * 0.005
+			ph -= event.relative.y * 0.004
+			_umisti_kameru()
 
 func _paprsek(pos: Vector2, maska: int) -> Dictionary:
 	var od := cam.project_ray_origin(pos)
@@ -1283,8 +1355,8 @@ func tukni_na(col: Object) -> void:
 			col.collision_layer = 0
 			var u: Node3D = o["uzel"]
 			var od := u.position
-			var stred := (od + drez) / 2.0 + Vector3(0, 1.3, 0.5)
-			Hra.zvuk("vzum", 1.0, -4.0)
+			var stred := (od + drez) / 2.0 + Vector3(0, 1.0, 0.5)
+			Hra.zvuk("vzum", 1.0, -10.0)
 			var let := func(k: float) -> void:
 				var a := od.lerp(stred, k)
 				var b := stred.lerp(drez, k)
@@ -1297,8 +1369,7 @@ func tukni_na(col: Object) -> void:
 			tw.tween_callback(func():
 				u.visible = false
 				_vybuch(drez, 22, 0.5)
-				Hra.zvuk("cink", 1.0, -2.0)
-				Hra.zvuk("ding", 1.2, -6.0)
+				Hra.zvuk("cink", 1.0, -8.0)
 				nadobi_hotovo += 1
 				_toast("Nádobí je v dřezu!" if nadobi_hotovo >= 2 else "Šup do dřezu!")
 				_aktualizuj())
@@ -1310,7 +1381,7 @@ func tukni_na(col: Object) -> void:
 			col.collision_layer = 0
 			var u: Node3D = p["uzel"]
 			_vybuch(u.global_position, 16, 0.5)
-			Hra.zvuk("trpyt", 1.0, -4.0)
+			Hra.zvuk("trpyt", 1.0, -10.0)
 			var tw := create_tween().set_parallel(true)
 			tw.tween_property(p["mat"], "albedo_color:a", 0.0, 0.6)
 			tw.tween_property(p["pavouk"], "position:y", -1.6, 0.6).set_ease(Tween.EASE_IN)
@@ -1320,26 +1391,39 @@ func tukni_na(col: Object) -> void:
 				pavuciny_hotovo += 1
 				_toast("Pavučina je pryč!")
 				_aktualizuj())
+		"skrinka":
+			_otevri_numpad()
 		"bubak":
 			var b: Dictionary = col.get_meta("obj")
 			if b["hotovo"]:
 				return
+			var u: Node3D = b["uzel"]
+			if int(b["cislo"]) != int(bubak_priklad.get("vysledek", -1)):
+				# špatně – bubák uskočí a zahihňá se
+				Hra.zvuk("pisk", 1.3, -8.0)
+				kombo = 1
+				var tw2 := create_tween()
+				tw2.tween_property(b["telo"], "scale", Vector3(1.3, 0.7, 1.3), 0.08)
+				tw2.tween_property(b["telo"], "scale", Vector3.ONE, 0.15)
+				b["cil"] = _nahodny_cil()
+				b["rychlost"] = 1.8
+				_toast(Hra.cislo_text(int(b["cislo"])) + " to není – zkus jiného")
+				return
 			b["hotovo"] = true
 			col.collision_layer = 0
-			var u: Node3D = b["uzel"]
 			_vybuch(u.position + Vector3(0, 0.3, 0), 24, 0.4)
-			Hra.zvuk("pop", randf_range(0.9, 1.15), 0.0)
-			Hra.zvuk("pisk", 1.4, -6.0)
+			Hra.zvuk("pop", randf_range(0.9, 1.1), -6.0)
 			var tw := create_tween()
 			tw.tween_property(u, "scale", Vector3(1.4, 0.3, 1.4), 0.08)
 			tw.tween_property(u, "scale", Vector3.ONE * 0.01, 0.15)
 			tw.tween_callback(u.hide)
 			bubaci_chyceno += 1
-			_toast("Bubák chycen! " + str(bubaci_chyceno) + "/" + str(cfg["bubaci"]))
+			_toast("Správně! " + str(bubak_priklad["text"]) + " = " + Hra.cislo_text(int(b["cislo"])))
+			_novy_bubak_priklad()
 			_aktualizuj()
 		"kocka":
 			mourek_bublina.visible = true
-			Hra.zvuk("mnau", randf_range(0.95, 1.1), -2.0)
+			Hra.zvuk("mnau", randf_range(0.95, 1.05), -8.0)
 			var tw := create_tween()
 			tw.tween_property(mourek, "position:y", 0.3, 0.18).set_ease(Tween.EASE_OUT)
 			tw.tween_property(mourek, "position:y", 0.0, 0.22).set_ease(Tween.EASE_IN)
@@ -1415,13 +1499,25 @@ func test_tukej() -> void:
 			for c in n["uzel"].get_children():
 				if c is StaticBody3D:
 					tukni_na(c)
-	while bubaci_zbyva > 0:
-		bubaci_zbyva -= 1
-		_spawn_bubaka()
-	for b in bubaci.duplicate():
-		for c in b["uzel"].get_children():
-			if c is StaticBody3D:
-				tukni_na(c)
+	while not skrinka_otevrena:
+		_otevri_numpad()
+		odpovez_skrinka(int(skrinka_priklad["vysledek"]))
+	var pojistka := 0
+	while bubaci_chyceno < int(cfg["bubaci"]) and pojistka < 60:
+		pojistka += 1
+		var zivi := 0
+		for b in bubaci:
+			if not b["hotovo"]:
+				zivi += 1
+		if zivi < 3:
+			_spawn_bubaka()
+		for b in bubaci.duplicate():
+			if not b["hotovo"] and int(b["cislo"]) == int(bubak_priklad["vysledek"]):
+				for c in b["uzel"].get_children():
+					if c is StaticBody3D:
+						tukni_na(c)
+				break
+	print("TEST: bubáci ", bubaci_chyceno, " skříňka ", skrinka_otevrena)
 
 func smoke_test() -> void:
 	print("SMOKE: start den 2")
@@ -1430,3 +1526,121 @@ func smoke_test() -> void:
 	test_tukej()
 	_aktualizuj()
 	print("SMOKE: kombo max ", kombo_max, " procenta ", ui["pct"].text)
+
+func _pridej_skrinku() -> void:
+	## zamčená horní skříňka – otevře se po vyřešení příkladů
+	skrinka_znacka = Node3D.new()
+	skrinka_znacka.position = Vector3(-0.25, 2.25, -2.45)
+	add_child(skrinka_znacka)
+	var l := _stitek("?", Hra.GOLD)
+	l.font_size = 120
+	skrinka_znacka.add_child(l)
+	_zare(Hra.GOLD, 1.4, Vector3(0, 0, -0.05), skrinka_znacka, 0.6)
+	var hit := _telo_tuk(0.6, "skrinka", null)
+	skrinka_znacka.add_child(hit)
+
+func _nastav_cislo(b: Dictionary, c: int) -> void:
+	b["cislo"] = c
+	b["cedule"].text = Hra.cislo_text(c)
+
+func _novy_bubak_priklad() -> void:
+	bubak_priklad = Hra.priklad()
+	ui["bubak_priklad"].text = bubak_priklad["text"] + " = ?"
+	var zivi := []
+	for b in bubaci:
+		if not b["hotovo"]:
+			zivi.append(b)
+	if zivi.is_empty():
+		return
+	var spravny: Dictionary = zivi[randi() % zivi.size()]
+	for b in zivi:
+		_nastav_cislo(b, int(bubak_priklad["vysledek"]) if b == spravny else Hra.spatna_odpoved(int(bubak_priklad["vysledek"])))
+
+func _hud_numpad(root: Control) -> void:
+	var o := _overlay(root)
+	ui["numpad"] = o
+	var cc := CenterContainer.new()
+	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	o.add_child(cc)
+	var p := _panel(Hra.PAPER, 30)
+	cc.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	ui["np_nadpis"] = Hra.popisek("Zamčená skříňka · 1/3", 26, Hra.GRAPE, Hra.font_nadpis)
+	ui["np_nadpis"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ui["np_nadpis"])
+	ui["np_priklad"] = Hra.popisek("7 · 8", 50, Hra.INK, Hra.font_nadpis)
+	ui["np_priklad"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui["np_priklad"].custom_minimum_size = Vector2(420, 0)
+	ui["np_priklad"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(ui["np_priklad"])
+	var od := PanelContainer.new()
+	var ods := Hra.styl(Color.WHITE, 16, 4, 0)
+	od.add_theme_stylebox_override("panel", ods)
+	v.add_child(od)
+	ui["np_odpoved"] = Hra.popisek("", 46, Hra.INK, Hra.font_nadpis)
+	ui["np_odpoved"].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui["np_odpoved"].custom_minimum_size = Vector2(0, 60)
+	od.add_child(ui["np_odpoved"])
+	ui["np_ramecek"] = ods
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 10)
+	v.add_child(g)
+	for k in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Smaž", "0", "OK"]:
+		var barva := Color.WHITE
+		if k == "OK":
+			barva = Hra.MINT
+		elif k == "Smaž":
+			barva = Color("F3C1C7")
+		var b := Hra.tlacitko(k, barva, 30, 130)
+		b.pressed.connect(func(): _numpad_klavesa(k))
+		g.add_child(b)
+	var z := Hra.tlacitko("Zavřít", Color.WHITE, 20)
+	z.pressed.connect(func(): ui["numpad"].visible = false)
+	v.add_child(z)
+
+func _otevri_numpad() -> void:
+	if skrinka_otevrena:
+		return
+	skrinka_priklad = Hra.priklad()
+	ui["np_nadpis"].text = "Zamčená skříňka · " + str(skrinka_hotovo + 1) + "/" + str(skrinka_cil)
+	ui["np_priklad"].text = skrinka_priklad["text"] + " ="
+	ui["np_odpoved"].text = ""
+	ui["np_ramecek"].bg_color = Color.WHITE
+	ui["numpad"].visible = true
+
+func _numpad_klavesa(k: String) -> void:
+	var t: String = ui["np_odpoved"].text
+	if k == "Smaž":
+		ui["np_odpoved"].text = t.substr(0, max(0, t.length() - 1))
+		return
+	if k == "OK":
+		odpovez_skrinka(int(t) if t != "" else -999999)
+		return
+	if t.length() < 6:
+		ui["np_odpoved"].text = t + k
+
+func odpovez_skrinka(cislo: int) -> void:
+	if cislo == int(skrinka_priklad["vysledek"]):
+		skrinka_hotovo += 1
+		Hra.zvuk("hotovo", 1.0, -6.0)
+		ui["np_ramecek"].bg_color = Hra.MINT
+		if skrinka_hotovo >= skrinka_cil:
+			skrinka_otevrena = true
+			ui["numpad"].visible = false
+			if is_instance_valid(skrinka_znacka):
+				_vybuch(skrinka_znacka.global_position, 40, 0.8)
+				skrinka_znacka.queue_free()
+			Hra.zvuk("trpyt", 1.0, -6.0)
+			_toast("Skříňka je otevřená! Uvnitř byla zlatá ozdoba.")
+			_aktualizuj()
+		else:
+			get_tree().create_timer(0.5).timeout.connect(_otevri_numpad)
+	else:
+		Hra.zvuk("dvirka", 0.8, -6.0)
+		ui["np_ramecek"].bg_color = Color("F3C1C7")
+		ui["np_odpoved"].text = ""
+		_toast("Ještě jednou – spočítej to v klidu")

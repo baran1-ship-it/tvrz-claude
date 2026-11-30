@@ -1,7 +1,7 @@
 extends Node
 ## Blyšť! – globální stav: uložení postupu, zvuk, hudba, vzhled tlačítek.
 
-const VERZE := "1.0.0"
+const VERZE := "1.1.0"
 const ULOZENI := "user://blyst_ulozeni.json"
 
 # Barvy (stejné jako v návrhu)
@@ -17,9 +17,9 @@ const NOC := Color("241A4A")
 
 # Dny adventního kalendáře, které už mají obsah
 const DNY := {
-	1: {"nazev": "Kuchyně", "popis": "Ukliď kuchyni před Vánoci", "bubaci": 0, "cas": 0, "seed": 7},
-	2: {"nazev": "Prachoví bubáci", "popis": "Chyť bubáky, než utečou!", "bubaci": 6, "cas": 0, "seed": 21},
-	3: {"nazev": "Mourkova výzva", "popis": "Stihneš to za 3 minuty?", "bubaci": 3, "cas": 180, "seed": 33},
+	1: {"nazev": "Kuchyně", "popis": "Ukliď kuchyni a odemkni skříňku", "bubaci": 0, "cas": 0, "seed": 7, "skrinka": 3},
+	2: {"nazev": "Prachoví bubáci", "popis": "Chyť bubáka se správným výsledkem!", "bubaci": 6, "cas": 0, "seed": 21, "skrinka": 3},
+	3: {"nazev": "Mourkova výzva", "popis": "Stihneš všechno za 4 minuty?", "bubaci": 4, "cas": 240, "seed": 33, "skrinka": 4},
 }
 
 var data := {"hvezdy": 0, "dny": {}, "hudba": 0.7, "zvuky": 1.0, "vse_odemceno": false}
@@ -105,6 +105,56 @@ func dni_do(n: int) -> int:
 	if int(d["month"]) == 11:
 		return n + (30 - int(d["day"]))
 	return n
+
+# ---------- matematika (úroveň 4. ročníku) ----------
+func cislo_text(n: int) -> String:
+	## české psaní čísel s mezerou po tisících
+	var t := str(abs(n))
+	var out := ""
+	while t.length() > 3:
+		out = " " + t.substr(t.length() - 3) + out
+		t = t.substr(0, t.length() - 3)
+	return ("-" if n < 0 else "") + t + out
+
+func priklad() -> Dictionary:
+	var druh := randi() % 7
+	match druh:
+		0, 1:
+			var a := randi_range(3, 10)
+			var b := randi_range(3, 10)
+			return {"text": str(a) + " · " + str(b), "vysledek": a * b, "cteni": str(a) + " krát " + str(b)}
+		2:
+			var b := randi_range(3, 10)
+			var q := randi_range(3, 10)
+			return {"text": str(b * q) + " : " + str(b), "vysledek": q, "cteni": str(b * q) + " děleno " + str(b)}
+		3:
+			var a := randi_range(12, 49)
+			var b := randi_range(2, 6)
+			return {"text": str(a) + " · " + str(b), "vysledek": a * b, "cteni": str(a) + " krát " + str(b)}
+		4:
+			var a := randi_range(120, 690)
+			var b := randi_range(110, 990 - a)
+			return {"text": str(a) + " + " + str(b), "vysledek": a + b, "cteni": str(a) + " plus " + str(b)}
+		5:
+			var a := randi_range(400, 999)
+			var b := randi_range(100, a - 60)
+			return {"text": str(a) + " - " + str(b), "vysledek": a - b, "cteni": str(a) + " minus " + str(b)}
+		_:
+			var n := randi_range(1150, 9849)
+			if n % 100 == 50:
+				n += 7
+			var v := int(round(n / 100.0)) * 100
+			return {"text": "zaokrouhli " + cislo_text(n) + " na stovky", "vysledek": v, "cteni": "zaokrouhli " + str(n) + " na stovky"}
+
+func spatna_odpoved(spravne: int) -> int:
+	for i in 20:
+		var d := randi_range(1, 12) * (1 if randf() < 0.5 else -1)
+		if spravne >= 100 and randf() < 0.4:
+			d *= 10
+		var x := spravne + d
+		if x > 0 and x != spravne:
+			return x
+	return spravne + 7
 
 # ---------- zvuk ----------
 func _stream(nazev: String) -> AudioStream:

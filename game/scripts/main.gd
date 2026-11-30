@@ -16,8 +16,9 @@ const TIPY := [
 	"TIP: Rych·lé stí·rá·ní = KOM·BO a víc hvěz·d!",
 	"TIP: Ne·víš, kde je špí·na? Zmáčk·ni lu·pu.",
 	"TIP: Ka·ždý den se o·tev·ře no·vé o·kén·ko.",
-	"TIP: Dvě·ma prs·ty si ku·chyň při·blí·žíš.",
-	"TIP: Pra·cho·ví bu·bá·ci u·tí·ka·jí. Buď rych·lá!",
+	"TIP: Táh·ni mi·mo špí·nu a roz·hlíž·íš se po ku·chy·ni.",
+	"TIP: Chyť jen bu·bá·ka se správ·ným vý·sled·kem!",
+	"TIP: Sk·říň·ka s o·taz·ní·kem se o·tev·ře po pří·kla·dech.",
 ]
 
 var kuchyne
@@ -555,6 +556,16 @@ func _snimky(slozka: String) -> void:
 	_spust_den(2)
 	await get_tree().create_timer(4.0).timeout
 	await _foto(slozka, "3_kuchyne")
+	kuchyne._otevri_numpad()
+	await get_tree().create_timer(0.6).timeout
+	await _foto(slozka, "3b_skrinka")
+	kuchyne.ui["numpad"].visible = false
+	kuchyne.th = 3.4
+	kuchyne._umisti_kameru()
+	await get_tree().create_timer(0.6).timeout
+	await _foto(slozka, "3c_pohled")
+	kuchyne.th = 0.6
+	kuchyne._umisti_kameru()
 	kuchyne.test_stirej(0.5)
 	await get_tree().create_timer(1.0).timeout
 	await _foto(slozka, "4_uklid")

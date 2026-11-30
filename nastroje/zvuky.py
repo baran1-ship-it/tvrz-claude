@@ -3,9 +3,14 @@ import numpy as np, subprocess, os, sys
 SR=44100
 OUT=sys.argv[1] if len(sys.argv)>1 else '.'
 rng=np.random.default_rng(7)
-def save(name, x, q=5):
-    x=np.asarray(x,dtype=np.float64)
-    m=np.max(np.abs(x))+1e-9; x=x/m*0.89
+def soft(x, cut=3200.0):
+    from numpy.fft import rfft, irfft
+    if x.ndim==1:
+        F=rfft(x); fr=np.fft.rfftfreq(len(x),1/SR); F*=1/np.sqrt(1+(fr/cut)**4); return irfft(F,len(x))
+    return np.stack([soft(x[:,i],cut) for i in range(x.shape[1])],1)
+def save(name, x, q=5, cut=3200.0, gain=0.89):
+    x=soft(np.asarray(x,dtype=np.float64),cut)
+    m=np.max(np.abs(x))+1e-9; x=x/m*gain
     if x.ndim==1: x=x[:,None]
     pcm=(x*32767).astype(np.int16)
     raw='/tmp/_s.raw'; pcm.tofile(raw)
@@ -18,12 +23,12 @@ def midi(s):  # 'C5', 'F#4', 'Bb3'
     if s[i] in '#b': n+= 1 if s[i]=='#' else -1; i+=1
     return 12*(int(s[i:])+1)+n
 def bell(f,d,dec=3.0,bright=1.0):
-    tt=t(d); env=np.exp(-tt*dec)*(1-np.exp(-tt*400))
-    y=np.sin(2*np.pi*f*tt)+0.45*bright*np.sin(2*np.pi*2*f*tt)*np.exp(-tt*2)+0.18*bright*np.sin(2*np.pi*3*f*tt)*np.exp(-tt*4)+0.12*bright*np.sin(2*np.pi*4.17*f*tt)*np.exp(-tt*6)
+    tt=t(d); env=np.exp(-tt*dec)*(1-np.exp(-tt*90))
+    y=np.sin(2*np.pi*f*tt)+0.22*bright*np.sin(2*np.pi*2*f*tt)*np.exp(-tt*3)+0.06*bright*np.sin(2*np.pi*3*f*tt)*np.exp(-tt*6)
     return y*env
 def pluck(f,d,dec=4):
-    tt=t(d); env=np.exp(-tt*dec)*(1-np.exp(-tt*300))
-    ph=2*np.pi*f*tt; y=np.sin(ph)+0.3*np.sin(2*ph)+0.1*np.sin(3*ph)
+    tt=t(d); env=np.exp(-tt*dec)*(1-np.exp(-tt*120))
+    ph=2*np.pi*f*tt; y=np.sin(ph)+0.18*np.sin(2*ph)+0.04*np.sin(3*ph)
     return y*env
 def softbass(f,d):
     tt=t(d); env=np.exp(-tt*2.2)*(1-np.exp(-tt*80))
@@ -56,7 +61,7 @@ def ticha_noc():
     buf=np.zeros(int(total*SR))
     pos=0
     for n,d in mel:
-        mix_at(buf,bell(nf(midi(n)+12),min(d*e+1.5,4),dec=2.2),pos,0.55); pos+=d*e
+        mix_at(buf,bell(nf(midi(n)),min(d*e+1.5,4),dec=2.0),pos,0.55); pos+=d*e
     for bar,c in enumerate(chords):
         p0=bar*12*e
         notes=CH['C'] if c!='CG' else CH['C']
@@ -90,7 +95,7 @@ def rolnicky():
     for rep in range(2):
         off=rep*bars*4*q; pos=off
         for n,d in ref:
-            m=midi(n)+(12 if rep==1 else 0)
+            m=midi(n)
             mix_at(buf,bell(nf(m),min(d*q+1.0,3),dec=3.2),pos,0.5)
             if rep==1: mix_at(buf,pluck(nf(midi(n)),d*q+0.5,5),pos,0.18)
             pos+=d*q
@@ -102,7 +107,7 @@ def rolnicky():
                 mix_at(buf,pluck(nf(midi(nn[2])),0.35,9),p0+beat*q+q/2,0.12)
                 mix_at(buf,pluck(nf(midi(nn[3])),0.35,9),p0+beat*q+q/2,0.10)
             for k in range(8):
-                mix_at(buf,shaker(0.12,45 if k%2 else 30),p0+k*q/2,0.35 if k%2 else 0.55)
+                mix_at(buf,soft(shaker(0.12,45 if k%2 else 30),2500),p0+k*q/2,0.18 if k%2 else 0.28)
     L=int(bars*4*q*2*SR); out=reverb(buf,0.18); tail=out[L:]; res=out[:L].copy(); res[:len(tail)]+=tail
     return stereo(res)
 
@@ -121,27 +126,27 @@ def sfx():
     # swish (hadr)
     d=0.22; tt=t(d); n=rng.standard_normal(len(tt)); 
     from numpy.fft import rfft, irfft
-    F=rfft(n); fr=np.fft.rfftfreq(len(n),1/SR); F*=np.exp(-((fr-2600)/1500)**2); n=irfft(F,len(n))
-    S['swish']=n*np.sin(np.pi*tt/d)**1.5
-    S['ding']=bell(nf(midi('E6')),1.2,4)
-    S['ding2']=bell(nf(midi('G6')),1.2,4)
+    F=rfft(n); fr=np.fft.rfftfreq(len(n),1/SR); F*=np.exp(-((fr-1000)/700)**2); n=irfft(F,len(n))
+    S['swish']=0.6*n*np.sin(np.pi*tt/d)**2
+    S['ding']=bell(nf(midi('E5')),1.4,3.5,0.6)
+    S['ding2']=bell(nf(midi('G5')),1.4,3.5,0.6)
     b=np.zeros(int(1.6*SR))
-    for k,nn in enumerate(['C6','E6','G6','C7']): mix_at(b,bell(nf(midi(nn)),1.2,3.5),k*0.08,0.7)
+    for k,nn in enumerate(['C5','E5','G5','C6']): mix_at(b,bell(nf(midi(nn)),1.4,3.0,0.6),k*0.09,0.7)
     S['hotovo']=reverb(b,0.25)
     # pop (bubák)
-    d=0.18; tt=t(d); f=900*np.exp(-tt*18)+250; S['pop']=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-tt*22)
+    d=0.18; tt=t(d); f=500*np.exp(-tt*18)+180; S['pop']=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-tt*22)
     # pisk bubáka
-    d=0.25; tt=t(d); f=1400+600*np.sin(2*np.pi*9*tt); S['pisk']=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-tt*9)*0.6
+    d=0.25; tt=t(d); f=700+180*np.sin(2*np.pi*7*tt); S['pisk']=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-tt*9)*0.6
     # klik
-    d=0.05; tt=t(d); S['klik']=np.sin(2*np.pi*1800*tt)*np.exp(-tt*90)+0.3*rng.standard_normal(len(tt))*np.exp(-tt*200)
+    d=0.05; tt=t(d); S['klik']=np.sin(2*np.pi*520*tt)*np.exp(-tt*60)*(1-np.exp(-tt*800))
     # vzum (vyhozené nádobí)
     d=0.45; tt=t(d); n=rng.standard_normal(len(tt)); F=rfft(n); fr=np.fft.rfftfreq(len(n),1/SR)
-    F*=np.exp(-((fr-1200)/900)**2); n=irfft(F,len(n)); S['vzum']=n*np.sin(np.pi*tt/d)**2
+    F*=np.exp(-((fr-600)/400)**2); n=irfft(F,len(n)); S['vzum']=n*np.sin(np.pi*tt/d)**2
     # cink skla / talíře
-    S['cink']=bell(2600,0.8,6,0.6)+0.5*bell(3900,0.8,8,0.3)
+    S['cink']=bell(1300,0.9,5,0.4)+0.3*bell(1950,0.9,7,0.2)
     # třpyt
     b=np.zeros(int(1.0*SR))
-    for k in range(9): mix_at(b,bell(nf(midi('C7')+[0,4,7,12,7,4,9,12,16][k]),0.5,8,0.4),k*0.045,0.4)
+    for k in range(9): mix_at(b,bell(nf(midi('C6')+[0,4,7,12,7,4,9,12,16][k]),0.6,6,0.3),k*0.05,0.35)
     S['trpyt']=b
     # mňau
     d=0.75; tt=t(d); f0=520+260*np.sin(np.pi*np.clip(tt/0.5,0,1))**1.2-120*np.clip((tt-0.45)/0.3,0,1)
@@ -150,11 +155,11 @@ def sfx():
     F=rfft(y*env); fr=np.fft.rfftfreq(len(y),1/SR); form=np.exp(-((fr-900)/450)**2)+0.7*np.exp(-((fr-2300)/700)**2)+0.15
     S['mnau']=irfft(F*form,len(y))
     # dvířka kalendáře (dřevěné ťuk)
-    d=0.2; tt=t(d); S['dvirka']=(np.sin(2*np.pi*180*tt)+0.6*np.sin(2*np.pi*410*tt))*np.exp(-tt*28)+0.2*rng.standard_normal(len(tt))*np.exp(-tt*60)
+    d=0.2; tt=t(d); S['dvirka']=(np.sin(2*np.pi*160*tt)+0.4*np.sin(2*np.pi*330*tt))*np.exp(-tt*25)*(1-np.exp(-tt*600))
     # tik (časovač)
-    d=0.06; tt=t(d); S['tik']=np.sin(2*np.pi*2400*tt)*np.exp(-tt*120)
+    d=0.06; tt=t(d); S['tik']=np.sin(2*np.pi*900*tt)*np.exp(-tt*80)*(1-np.exp(-tt*900))
     # kombo stoupající
-    S['kombo']=bell(nf(midi('C6')),0.8,5)+bell(nf(midi('G6')),0.8,5)*0.6
+    S['kombo']=bell(nf(midi('C5')),0.9,4,0.5)+bell(nf(midi('G5')),0.9,4,0.5)*0.6
     return S
 
 def ohen():
@@ -168,7 +173,7 @@ def ohen():
     return buf
 
 if __name__=='__main__':
-    save('hudba_menu',ticha_noc(),4); save('hudba_hra',rolnicky(),4); save('fanfara',fanfara(),5)
-    for k,v in sfx().items(): save('sfx_'+k,v,4)
+    save('hudba_menu',ticha_noc(),4,2800.0,0.8); save('hudba_hra',rolnicky(),4,3000.0,0.8); save('fanfara',fanfara(),5,2800.0,0.7)
+    for k,v in sfx().items(): save('sfx_'+k,v,4,2600.0,0.6)
     save('amb_ohen',ohen(),3)
     print('hotovo')
