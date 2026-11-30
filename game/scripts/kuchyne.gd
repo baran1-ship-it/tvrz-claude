@@ -59,6 +59,9 @@ var cile := {}
 var nesena := {}
 var veci_hotovo := 0
 var veci_cil := 0
+var zoom_fov := 70.0
+var posledni_rada := ""
+var rada_tw: Tween
 
 # uzly
 var hud: CanvasLayer
@@ -710,6 +713,8 @@ func zacni_den(n: int) -> void:
 	th = 0.6
 	ph = 1.05
 	r = 2.6
+	zoom_fov = 70.0
+	cam.fov = 70.0
 	_umisti_kameru()
 	nastav_rezim("hra")
 	_postav_ukoly()
@@ -966,6 +971,37 @@ func _hud() -> void:
 	ui["toast_l"] = Hra.popisek("", 26, Hra.INK, Hra.font_nadpis)
 	to.add_child(ui["toast_l"])
 	ui["toast"] = to
+	var rp := _panel(Color("DFF7EE"), 20)
+	rp.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	rp.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	rp.offset_top = 170
+	rp.visible = false
+	rp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(rp)
+	var rh := HBoxContainer.new()
+	rh.add_theme_constant_override("separation", 12)
+	rp.add_child(rh)
+	rh.add_child(Hra.popisek("Mourek radí:", 22, Hra.GRAPE, Hra.font_nadpis))
+	var rl := Hra.popisek("", 24, Hra.INK, Hra.font_nadpis)
+	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rl.custom_minimum_size = Vector2(560, 0)
+	rh.add_child(rl)
+	ui["rada"] = rp
+	ui["rada_l"] = rl
+	var zb := VBoxContainer.new()
+	zb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	zb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	zb.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	zb.offset_right = -18
+	zb.offset_bottom = -18
+	zb.add_theme_constant_override("separation", 10)
+	root.add_child(zb)
+	var zp := Hra.tlacitko("+", Color.WHITE, 40, 84)
+	zp.pressed.connect(func(): _zoom(-12.0))
+	zb.add_child(zp)
+	var zm := Hra.tlacitko("-", Color.WHITE, 40, 84)
+	zm.pressed.connect(func(): _zoom(12.0))
+	zb.add_child(zm)
 	_hud_numpad(root)
 	_hud_vyhra(root)
 	_hud_pauza(root)
@@ -1085,6 +1121,8 @@ func _precti_ukoly() -> void:
 	var t := "Setři podlahu. Setři stůl. Umyj okno. Smeť pavučiny. Ukliď věci na místo. Odemkni skříňku s otazníkem."
 	if int(cfg.get("bubaci", 0)) > 0:
 		t += " Chyť bubáka s výsledkem: " + String(bubak_priklad.get("cteni", ""))
+	if ui["rada"].visible and posledni_rada != "":
+		t = posledni_rada
 	if ui["numpad"].visible:
 		t = String(skrinka_priklad.get("cteni", ""))
 	if not Hra.precti(t):
@@ -1288,7 +1326,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if dotyky.size() == 2:
 				var v: Array = dotyky.values()
 				pinch0 = (v[0]["pos"] - v[1]["pos"]).length()
-				pinch_r = r
+				pinch_r = zoom_fov
 				for d in dotyky.values():
 					d["stirat"] = false
 				if not nesena.is_empty():
@@ -1327,7 +1365,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var v: Array = dotyky.values()
 			var d: float = (v[0]["pos"] - v[1]["pos"]).length()
 			if pinch0 > 0.0 and d > 0.0:
-				r = pinch_r * pinch0 / d
+				zoom_fov = clampf(pinch_r * pinch0 / d, 28.0, 75.0)
+				cam.fov = zoom_fov
 			th -= event.relative.x * 0.0025
 			ph -= event.relative.y * 0.002
 			_umisti_kameru()
@@ -1337,8 +1376,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif dd["stirat"]:
 			_stirej(event.position)
 		else:
-			th -= event.relative.x * 0.005
-			ph -= event.relative.y * 0.004
+			var citl := zoom_fov / 70.0
+			th -= event.relative.x * 0.005 * citl
+			ph -= event.relative.y * 0.004 * citl
 			_umisti_kameru()
 
 func _paprsek(pos: Vector2, maska: int) -> Dictionary:
@@ -1781,6 +1821,14 @@ const VECI := [
 	["kecup", "KE·ČUP", "plast"], ["noviny", "NO·VI·NY", "papir"], ["lahev", "LAH·EV", "sklo"], ["kniha2", "SE·ŠIT", "police"],
 	["krabice", "KRA·BI·CE", "papir"], ["horcice", "HOŘ·ČI·CE", "plast"], ["sklenice", "SKLE·NI·CE", "sklo"],
 ]
+const RADY := {
+	"drez": "Špinavé nádobí se myje. Patří do DŘEZU pod oknem.",
+	"police": "Knížky a sešity mají své místo na POLICI u pravého okna.",
+	"kreslo": "Polštář patří zpátky do KŘESLA u kamen.",
+	"plast": "Je to z plastu. Plast patří do ŽLUTÉHO koše PLAST.",
+	"papir": "Je to z papíru. Papír patří do MODRÉHO koše PAPÍR.",
+	"sklo": "Je to ze skla. Sklo patří do ZELENÉHO koše SKLO.",
+}
 
 func _pridej_veci(pocet: int, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1825,7 +1873,7 @@ func _pridej_veci(pocet: int, seed_: int) -> void:
 		var hit := _telo_tuk(0.32 / meritko, "vec", null)
 		hit.position = Vector3(0, 0.12 / meritko, 0)
 		u.add_child(hit)
-		var zaz := {"uzel": u, "stitek": st, "kat": d[2], "nazev": d[1], "start": pos, "meritko": meritko, "hotovo": false, "body": hit}
+		var zaz := {"uzel": u, "stitek": st, "kat": d[2], "nazev": d[1], "start": pos, "meritko": meritko, "hotovo": false, "body": hit, "chyby": 0}
 		hit.set_meta("obj", zaz)
 		veci.append(zaz)
 	veci_cil = veci.size()
@@ -1867,13 +1915,19 @@ func _pust(pos: Vector2) -> void:
 				nejbliz = sd
 				cil_kat = k
 	if cil_kat == "":
+		_rada("Pusť věc přímo nad cedulkou místa, kam patří (DŘEZ, POLICE, KŘESLO nebo koš).")
 		_vrat_vec(v)
 		return
 	if cil_kat == v["kat"]:
 		uloz_vec(v)
 	else:
 		Hra.zvuk("pisk", 0.8, -10.0)
-		_toast(String(v["nazev"]) + " sem ne·pat·ří")
+		v["chyby"] = int(v["chyby"]) + 1
+		var t := String(v["nazev"]).replace("·", "") + " sem nepatří. " + String(RADY[v["kat"]])
+		if int(v["chyby"]) >= 2:
+			t += " Správné místo teď bliká."
+			ukaz_cil(String(v["kat"]))
+		_rada(t)
 		_vrat_vec(v)
 
 func _vrat_vec(v: Dictionary) -> void:
@@ -1923,12 +1977,46 @@ func uloz_vec(v: Dictionary) -> void:
 		_toast("Správně! " + String(v["nazev"]) + " → " + String(c["stitek"].text))
 		_aktualizuj())
 
+func ukaz_cil(kat: String) -> void:
+	cile[kat]["ukaz_do"] = cas + 6.0
+	posledni_rada = String(RADY[kat])
+
 func _zvyrazni_cile(t: float) -> void:
 	var nese := not nesena.is_empty()
 	for k in cile.keys():
-		var st: Label3D = cile[k]["stitek"]
+		var c: Dictionary = cile[k]
+		var st: Label3D = c["stitek"]
 		var s := 1.0
+		var barva := Color("DFF7EE")
 		if nese:
-			s = 1.25 + 0.15 * sin(t * 8.0)
+			s = 1.2 + 0.1 * sin(t * 8.0)
+			barva = Color("FFE9A8")
+		if t < float(c.get("ukaz_do", 0.0)):
+			s = 1.6 + 0.25 * sin(t * 10.0)
+			barva = Hra.GOLD
+			if int(t * 4.0) != int(c.get("jiskra", -1)):
+				c["jiskra"] = int(t * 4.0)
+				_vybuch(c["uzel"].global_position + c["bod"] + Vector3(0, 0.3, 0), 4, 0.3, true)
 		st.scale = Vector3.ONE * s
-		st.outline_modulate = Hra.GOLD if nese else Color("DFF7EE")
+		st.outline_modulate = barva
+
+func _rada(text: String) -> void:
+	posledni_rada = text
+	ui["rada_l"].text = text
+	var p: Control = ui["rada"]
+	p.reset_size()
+	p.visible = true
+	p.modulate.a = 0.0
+	if rada_tw and rada_tw.is_valid():
+		rada_tw.kill()
+	rada_tw = create_tween()
+	rada_tw.tween_property(p, "modulate:a", 1.0, 0.2)
+	rada_tw.tween_interval(5.0)
+	rada_tw.tween_property(p, "modulate:a", 0.0, 0.5)
+	rada_tw.tween_callback(p.hide)
+
+func _zoom(krok: float) -> void:
+	zoom_fov = clampf(zoom_fov + krok, 28.0, 75.0)
+	var tw := create_tween()
+	tw.tween_property(cam, "fov", zoom_fov, 0.25).set_trans(Tween.TRANS_QUAD)
+	Hra.zvuk("klik", 1.0 if krok > 0 else 1.2, -10.0)

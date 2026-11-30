@@ -1,7 +1,7 @@
 extends Node
 ## Blyšť! – globální stav: uložení postupu, zvuk, hudba, vzhled tlačítek.
 
-const VERZE := "1.2.0"
+const VERZE := "1.2.1"
 const ULOZENI := "user://blyst_ulozeni.json"
 
 # Barvy (stejné jako v návrhu)
