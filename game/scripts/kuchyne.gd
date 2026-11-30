@@ -972,19 +972,17 @@ func _hud() -> void:
 	to.add_child(ui["toast_l"])
 	ui["toast"] = to
 	var rp := _panel(Color("DFF7EE"), 20)
-	rp.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	rp.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	rp.offset_top = 170
+	rp.position = Vector2(24, 176)
 	rp.visible = false
 	rp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(rp)
-	var rh := HBoxContainer.new()
-	rh.add_theme_constant_override("separation", 12)
+	var rh := VBoxContainer.new()
+	rh.add_theme_constant_override("separation", 0)
 	rp.add_child(rh)
-	rh.add_child(Hra.popisek("Mourek radí:", 22, Hra.GRAPE, Hra.font_nadpis))
+	rh.add_child(Hra.popisek("Mourek radí:", 20, Hra.GRAPE, Hra.font_nadpis))
 	var rl := Hra.popisek("", 24, Hra.INK, Hra.font_nadpis)
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rl.custom_minimum_size = Vector2(560, 0)
+	rl.custom_minimum_size = Vector2(500, 0)
 	rh.add_child(rl)
 	ui["rada"] = rp
 	ui["rada_l"] = rl
