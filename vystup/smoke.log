@@ -1,12 +1,10 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 SMOKE: start den 2
-SMOKE: podlaha postup 0.97902300869008
-SMOKE: stul postup 1.0
-SMOKE: okno postup 1.0
-SMOKE: kombo max 5 procenta 49 %
-ERROR: Condition "det == 0" is true.
-   at: invert (core/math/basis.cpp:47)
+TEST: podlaha postup 1.0
+TEST: stul postup 1.0
+TEST: okno postup 1.0
+SMOKE: kombo max 5 procenta 62 %
 SMOKE: hvezdy 0
 SMOKE OK
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
