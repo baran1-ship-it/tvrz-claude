@@ -4,7 +4,8 @@ SMOKE: start den 2
 TEST: podlaha postup 1.0
 TEST: stul postup 1.0
 TEST: okno postup 1.0
-SMOKE: kombo max 5 procenta 70 %
+TEST: bubáci 6 skříňka true
+SMOKE: kombo max 5 procenta 76 %
 SMOKE: hvezdy 7
 SMOKE OK
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).

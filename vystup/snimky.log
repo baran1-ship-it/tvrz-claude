@@ -21,6 +21,8 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 FOTO: 1_menu
 FOTO: 2_kalendar
 FOTO: 3_kuchyne
+FOTO: 3b_skrinka
+FOTO: 3c_pohled
 TEST: podlaha postup 0.568886604496
 TEST: stul postup 0.71499229575509
 TEST: okno postup 0.54523758619058
@@ -28,6 +30,7 @@ FOTO: 4_uklid
 TEST: podlaha postup 1.0
 TEST: stul postup 1.0
 TEST: okno postup 1.0
+TEST: bubáci 6 skříňka true
 FOTO: 5_vyhra
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
