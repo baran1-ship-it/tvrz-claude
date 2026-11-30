@@ -13,7 +13,7 @@ update_scripts_classes: begin: Registering global classes... steps: 3
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
 update_scripts_classes: end
-_update_scan_actions: begin: Scanning actions... steps: 62
+_update_scan_actions: begin: Scanning actions... steps: 63
 	_update_scan_actions: step 0: icon_192.png
 	_update_scan_actions: step 1: icon_512.png
 	_update_scan_actions: step 2: icon_bg_432.png
@@ -47,37 +47,38 @@ _update_scan_actions: begin: Scanning actions... steps: 62
 	_update_scan_actions: step 30: chair_A_wood.gltf
 	_update_scan_actions: step 31: crate_carrots.gltf
 	_update_scan_actions: step 32: door_A.gltf
-	_update_scan_actions: step 33: furniturebits_texture.png
-	_update_scan_actions: step 34: jar_A_medium.gltf
-	_update_scan_actions: step 35: jar_A_small.gltf
-	_update_scan_actions: step 36: jar_B_small.gltf
-	_update_scan_actions: step 37: ketchup.gltf
-	_update_scan_actions: step 38: kitchencabinet.gltf
-	_update_scan_actions: step 39: kitchencounter_sink.gltf
-	_update_scan_actions: step 40: kitchencounter_straight_A_backsplash.gltf
-	_update_scan_actions: step 41: kitchencounter_straight_A_decorated.gltf
-	_update_scan_actions: step 42: lamp_standing.gltf
-	_update_scan_actions: step 43: mustard.gltf
-	_update_scan_actions: step 44: pictureframe_large_A.gltf
-	_update_scan_actions: step 45: pillow_A.gltf
-	_update_scan_actions: step 46: pillow_B.gltf
-	_update_scan_actions: step 47: plate_dirty.gltf
-	_update_scan_actions: step 48: pot_A.gltf
-	_update_scan_actions: step 49: restaurantbits_texture.png
-	_update_scan_actions: step 50: rug_oval_A.gltf
-	_update_scan_actions: step 51: shelf_A_big.gltf
-	_update_scan_actions: step 52: shelf_B_small_decorated.gltf
-	_update_scan_actions: step 53: stove_single.gltf
-	_update_scan_actions: step 54: table_medium.gltf
-	_update_scan_actions: step 55: hvezdicka.png
-	_update_scan_actions: step 56: kachle.png
-	_update_scan_actions: step 57: pavucina.png
-	_update_scan_actions: step 58: podlaha.png
-	_update_scan_actions: step 59: tapeta.png
-	_update_scan_actions: step 60: vlocka.png
-	_update_scan_actions: step 61: zare.png
+	_update_scan_actions: step 33: fridge_A.gltf
+	_update_scan_actions: step 34: furniturebits_texture.png
+	_update_scan_actions: step 35: jar_A_medium.gltf
+	_update_scan_actions: step 36: jar_A_small.gltf
+	_update_scan_actions: step 37: jar_B_small.gltf
+	_update_scan_actions: step 38: ketchup.gltf
+	_update_scan_actions: step 39: kitchencabinet.gltf
+	_update_scan_actions: step 40: kitchencounter_sink.gltf
+	_update_scan_actions: step 41: kitchencounter_straight_A_backsplash.gltf
+	_update_scan_actions: step 42: kitchencounter_straight_A_decorated.gltf
+	_update_scan_actions: step 43: lamp_standing.gltf
+	_update_scan_actions: step 44: mustard.gltf
+	_update_scan_actions: step 45: pictureframe_large_A.gltf
+	_update_scan_actions: step 46: pillow_A.gltf
+	_update_scan_actions: step 47: pillow_B.gltf
+	_update_scan_actions: step 48: plate_dirty.gltf
+	_update_scan_actions: step 49: pot_A.gltf
+	_update_scan_actions: step 50: restaurantbits_texture.png
+	_update_scan_actions: step 51: rug_oval_A.gltf
+	_update_scan_actions: step 52: shelf_A_big.gltf
+	_update_scan_actions: step 53: shelf_B_small_decorated.gltf
+	_update_scan_actions: step 54: stove_single.gltf
+	_update_scan_actions: step 55: table_medium.gltf
+	_update_scan_actions: step 56: hvezdicka.png
+	_update_scan_actions: step 57: kachle.png
+	_update_scan_actions: step 58: pavucina.png
+	_update_scan_actions: step 59: podlaha.png
+	_update_scan_actions: step 60: tapeta.png
+	_update_scan_actions: step 61: vlocka.png
+	_update_scan_actions: step 62: zare.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 62
+reimport: begin: (Re)Importing Assets steps: 63
 	reimport: step 0: Preparing files to reimport...
 	reimport: step 1: Preparing files to reimport...
 	reimport: step 2: Preparing files to reimport...
@@ -140,11 +141,12 @@ reimport: begin: (Re)Importing Assets steps: 62
 	reimport: step 59: Preparing files to reimport...
 	reimport: step 60: Preparing files to reimport...
 	reimport: step 61: Preparing files to reimport...
+	reimport: step 62: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: nunito_800.ttf
 	reimport: step 1: baloo2_800.ttf
 	reimport: step 3: nunito_800.ttf
-	reimport: step 4: baloo2_800.ttf
+	reimport: step 5: nunito_900.ttf
 	reimport: step 6: sfx_vzum.ogg
 	reimport: step 7: sfx_trpyt.ogg
 	reimport: step 9: sfx_swish.ogg
@@ -260,7 +262,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 46: pillow_A.gltf
+	reimport: step 46: chair_A_wood.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -268,7 +270,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 47: pictureframe_large_A.gltf
+	reimport: step 47: crate_carrots.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -276,7 +278,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 48: mustard.gltf
+	reimport: step 48: door_A.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -284,7 +286,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 49: lamp_standing.gltf
+	reimport: step 49: fridge_A.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -292,7 +294,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 50: kitchencounter_straight_A_decorated.gltf
+	reimport: step 50: cabinet_medium_decorated.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -300,7 +302,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 51: kitchencounter_straight_A_backsplash.gltf
+	reimport: step 51: jar_A_medium.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -308,7 +310,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 52: kitchencounter_sink.gltf
+	reimport: step 52: jar_A_small.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -316,7 +318,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 53: kitchencabinet.gltf
+	reimport: step 53: jar_B_small.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -332,7 +334,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 55: jar_B_small.gltf
+	reimport: step 55: kitchencabinet.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -340,7 +342,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 56: jar_A_small.gltf
+	reimport: step 56: kitchencounter_sink.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -348,7 +350,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 57: jar_A_medium.gltf
+	reimport: step 57: kitchencounter_straight_A_backsplash.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -356,7 +358,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 58: cabinet_medium_decorated.gltf
+	reimport: step 58: kitchencounter_straight_A_decorated.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -364,7 +366,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 59: door_A.gltf
+	reimport: step 59: lamp_standing.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -372,7 +374,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 60: crate_carrots.gltf
+	reimport: step 60: mustard.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -380,7 +382,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 61: chair_A_wood.gltf
+	reimport: step 61: pictureframe_large_A.gltf
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -388,14 +390,22 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 62: Finalizing Asset Import...
+	reimport: step 62: pillow_A.gltf
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 63: Finalizing Asset Import...
 reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 3
 	update_script_paths_documentation: step 0: hra.gd
 	update_script_paths_documentation: step 1: kuchyne.gd
 	update_script_paths_documentation: step 2: main.gd
 update_script_paths_documentation: end
-update_scene_groups: begin: Updating Scene Groups steps: 28
+update_scene_groups: begin: Updating Scene Groups steps: 29
 	update_scene_groups: step 0: main.tscn
 	update_scene_groups: step 1: armchair_pillows.gltf
 	update_scene_groups: step 2: book_single.gltf
@@ -404,28 +414,29 @@ update_scene_groups: begin: Updating Scene Groups steps: 28
 	update_scene_groups: step 5: chair_A_wood.gltf
 	update_scene_groups: step 6: crate_carrots.gltf
 	update_scene_groups: step 7: door_A.gltf
-	update_scene_groups: step 8: jar_A_medium.gltf
-	update_scene_groups: step 9: jar_A_small.gltf
-	update_scene_groups: step 10: jar_B_small.gltf
-	update_scene_groups: step 11: ketchup.gltf
-	update_scene_groups: step 12: kitchencabinet.gltf
-	update_scene_groups: step 13: kitchencounter_sink.gltf
-	update_scene_groups: step 14: kitchencounter_straight_A_backsplash.gltf
-	update_scene_groups: step 15: kitchencounter_straight_A_decorated.gltf
-	update_scene_groups: step 16: lamp_standing.gltf
-	update_scene_groups: step 17: mustard.gltf
-	update_scene_groups: step 18: pictureframe_large_A.gltf
-	update_scene_groups: step 19: pillow_A.gltf
-	update_scene_groups: step 20: pillow_B.gltf
-	update_scene_groups: step 21: plate_dirty.gltf
-	update_scene_groups: step 22: pot_A.gltf
-	update_scene_groups: step 23: rug_oval_A.gltf
-	update_scene_groups: step 24: shelf_A_big.gltf
-	update_scene_groups: step 25: shelf_B_small_decorated.gltf
-	update_scene_groups: step 26: stove_single.gltf
-	update_scene_groups: step 27: table_medium.gltf
+	update_scene_groups: step 8: fridge_A.gltf
+	update_scene_groups: step 9: jar_A_medium.gltf
+	update_scene_groups: step 10: jar_A_small.gltf
+	update_scene_groups: step 11: jar_B_small.gltf
+	update_scene_groups: step 12: ketchup.gltf
+	update_scene_groups: step 13: kitchencabinet.gltf
+	update_scene_groups: step 14: kitchencounter_sink.gltf
+	update_scene_groups: step 15: kitchencounter_straight_A_backsplash.gltf
+	update_scene_groups: step 16: kitchencounter_straight_A_decorated.gltf
+	update_scene_groups: step 17: lamp_standing.gltf
+	update_scene_groups: step 18: mustard.gltf
+	update_scene_groups: step 19: pictureframe_large_A.gltf
+	update_scene_groups: step 20: pillow_A.gltf
+	update_scene_groups: step 21: pillow_B.gltf
+	update_scene_groups: step 22: plate_dirty.gltf
+	update_scene_groups: step 23: pot_A.gltf
+	update_scene_groups: step 24: rug_oval_A.gltf
+	update_scene_groups: step 25: shelf_A_big.gltf
+	update_scene_groups: step 26: shelf_B_small_decorated.gltf
+	update_scene_groups: step 27: stove_single.gltf
+	update_scene_groups: step 28: table_medium.gltf
 update_scene_groups: end
-reimport: begin: (Re)Importing Assets steps: 62
+reimport: begin: (Re)Importing Assets steps: 63
 	reimport: step 0: Executing post-reimport operations...
 reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
