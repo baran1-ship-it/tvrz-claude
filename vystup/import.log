@@ -143,16 +143,17 @@ reimport: begin: (Re)Importing Assets steps: 62
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: nunito_800.ttf
 	reimport: step 1: baloo2_800.ttf
+	reimport: step 2: nunito_900.ttf
 	reimport: step 3: nunito_800.ttf
-	reimport: step 4: baloo2_800.ttf
 	reimport: step 5: nunito_900.ttf
 	reimport: step 6: sfx_vzum.ogg
-	reimport: step 7: sfx_trpyt.ogg
+	reimport: step 8: sfx_tik.ogg
 	reimport: step 9: sfx_swish.ogg
 	reimport: step 10: sfx_pop.ogg
 	reimport: step 11: sfx_pisk.ogg
 	reimport: step 12: sfx_mnau.ogg
 	reimport: step 13: sfx_kombo.ogg
+	reimport: step 14: sfx_klik.ogg
 	reimport: step 15: sfx_hotovo.ogg
 	reimport: step 16: sfx_dvirka.ogg
 	reimport: step 17: sfx_ding.ogg

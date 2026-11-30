@@ -33,3 +33,7 @@ TEST: stul postup 1.0
 TEST: okno postup 1.0
 TEST: bubáci 6 skříňka true
 FOTO: 5_vyhra
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
