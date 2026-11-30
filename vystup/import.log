@@ -131,6 +131,7 @@ reimport: begin: (Re)Importing Assets steps: 55
 	reimport: step 1: baloo2_800.ttf
 	reimport: step 2: nunito_900.ttf
 	reimport: step 3: nunito_800.ttf
+	reimport: step 4: baloo2_800.ttf
 	reimport: step 5: nunito_900.ttf
 	reimport: step 6: sfx_vzum.ogg
 	reimport: step 7: sfx_trpyt.ogg
