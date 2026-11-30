@@ -9,8 +9,6 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
 export: begin: Exporting for Android steps: 105
-ERROR: No project icon specified. Please specify one in the Project Settings under Application -> Config -> Icon
-   at: load_icon_refs (platform/android/export/export_plugin.cpp:1743)
 0 param: --xr_mode_regular
 1 param: --xr-mode
 2 param: off
@@ -107,7 +105,7 @@ ADDING: resources.arsc
 	export: step 103: Aligning APK...
 	export: step 104: Signing release APK...
 Signing binary using: 
-/usr/local/lib/android/sdk/build-tools/34.0.0/apksigner sign --verbose --ks <REDACTED> --ks-pass pass:<REDACTED> --ks-key-alias <REDACTED> /home/runner/work/tvrz-claude/tvrz-claude/vystup/Blyst_v0.0.1.apk
+/usr/local/lib/android/sdk/build-tools/34.0.0/apksigner sign --verbose --ks <REDACTED> --ks-pass pass:<REDACTED> --ks-key-alias <REDACTED> /home/runner/work/tvrz-claude/tvrz-claude/vystup/Blyst_v1.0.0.apk
 Signed
 
 	export: step 105: Verifying APK...
