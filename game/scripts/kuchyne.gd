@@ -803,7 +803,7 @@ func _hud() -> void:
 	ik.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ik.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hvb.add_child(ik)
-	ui["hvezdy"] = Hra.popisek(str(Hra.data["hvezdy"]), 24, Color.WHITE, Hra.font_tucny)
+	ui["hvezdy"] = Hra.popisek(str(int(Hra.data["hvezdy"])), 24, Color.WHITE, Hra.font_tucny)
 	hvb.add_child(ui["hvezdy"])
 	var pauza := Hra.tlacitko("II", Color.WHITE, 24, 64)
 	pauza.pressed.connect(_pauza)
@@ -1086,7 +1086,7 @@ func _vyhra() -> void:
 		hv += 2
 		info += " · Stihla jsi to! +2"
 	var zisk := Hra.zapis_den(den, hv)
-	ui["hvezdy"].text = str(Hra.data["hvezdy"])
+	ui["hvezdy"].text = str(int(Hra.data["hvezdy"]))
 	for i in 4:
 		get_tree().create_timer(i * 0.25).timeout.connect(func():
 			_vybuch(Vector3(randf_range(-2, 3), 1.5, randf_range(-1, 2)), 30, 1.5))

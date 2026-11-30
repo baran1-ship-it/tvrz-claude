@@ -299,7 +299,7 @@ func _obrazovka_menu() -> void:
 	ik.custom_minimum_size = Vector2(34, 34)
 	ik.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hb.add_child(ik)
-	_menu_hvezdy = Hra.popisek(str(Hra.data["hvezdy"]), 30, Color.WHITE, Hra.font_tucny)
+	_menu_hvezdy = Hra.popisek(str(int(Hra.data["hvezdy"])), 30, Color.WHITE, Hra.font_tucny)
 	hb.add_child(_menu_hvezdy)
 	var ver := Hra.obrys(Hra.popisek("v" + Hra.VERZE, 18, Color.WHITE, Hra.font_tucny), Hra.INK, 8)
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -328,9 +328,9 @@ func _ukaz_menu() -> void:
 
 func _obnov_hvezdy() -> void:
 	if _menu_hvezdy:
-		_menu_hvezdy.text = str(Hra.data["hvezdy"])
+		_menu_hvezdy.text = str(int(Hra.data["hvezdy"]))
 	if _kal_hvezdy:
-		_kal_hvezdy.text = str(Hra.data["hvezdy"])
+		_kal_hvezdy.text = str(int(Hra.data["hvezdy"]))
 
 # ---------- NASTAVENÍ ----------
 func _posuvnik(text: String, hodnota: float, zmena: Callable) -> Control:
@@ -412,7 +412,7 @@ func _obrazovka_kalendar() -> void:
 	ik.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ik.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hp.add_child(ik)
-	_kal_hvezdy = Hra.popisek(str(Hra.data["hvezdy"]), 32, Hra.GRAPE, Hra.font_tucny)
+	_kal_hvezdy = Hra.popisek(str(int(Hra.data["hvezdy"])), 32, Hra.GRAPE, Hra.font_tucny)
 	hp.add_child(_kal_hvezdy)
 	_mrizka = GridContainer.new()
 	_mrizka.columns = 8
