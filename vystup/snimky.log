@@ -23,6 +23,7 @@ FOTO: 2_kalendar
 FOTO: 3_kuchyne
 FOTO: 3b_skrinka
 FOTO: 3c_pohled
+FOTO: 3d_rada
 TEST: podlaha postup 0.568886604496
 TEST: stul postup 0.71499229575509
 TEST: okno postup 0.54523758619058
@@ -32,7 +33,3 @@ TEST: stul postup 1.0
 TEST: okno postup 1.0
 TEST: bubáci 6 skříňka true
 FOTO: 5_vyhra
-WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
-     at: cleanup (core/object/object.cpp:2378)
-ERROR: 4 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:614)
