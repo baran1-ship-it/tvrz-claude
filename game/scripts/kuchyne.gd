@@ -320,9 +320,13 @@ func _kamna() -> void:
 	k.name = "Kamna"
 	_kvadr(Vector3(1.16, 0.16, 1.36), _mat(Color("24164A")), Vector3(-3.45, 1.97, 0.9))
 	_kvadr(Vector3(1.16, 0.16, 1.36), _mat(Color("2D3E9A")), Vector3(-3.45, 0.08, 0.9))
+	var cerna := _mat(Color("2B2B33"), 0.4)
+	_valec(0.11, 0.11, 1.1, cerna, Vector3(-3.45, 2.6, 0.9), null, 14)
+	_kvadr(Vector3(0.06, 0.46, 0.62), cerna, Vector3(-2.95, 0.48, 0.9))
+	_kvadr(Vector3(0.07, 0.04, 0.5), _mat(Color("C9A15A"), 0.3), Vector3(-2.92, 0.74, 0.9))
 	var q := QuadMesh.new()
 	q.size = Vector2(0.44, 0.32)
-	var f := _sit(q, _svitici(Color("FF9A3C")), Vector3(-2.94, 0.48, 0.9), null, false)
+	var f := _sit(q, _svitici(Color("FF9A3C")), Vector3(-2.915, 0.48, 0.9), null, false)
 	f.rotation.y = PI / 2
 	ohen_zare = _zare(Color("FF8A3C"), 1.7, Vector3(-2.8, 0.5, 0.9))
 	ohen_svetlo = OmniLight3D.new()
@@ -359,7 +363,8 @@ func _modely() -> void:
 	_model("armchair_pillows", Vector3(-2.95, 0, 2.3), PI / 2 + 0.5)
 	_model("lamp_standing", Vector3(-3.55, 0, 2.6), 0.0, 0.6)
 	_model("shelf_B_small_decorated", Vector3(-4.0, 1.75, 2.0), PI / 2, 0.8)
-	_model("pictureframe_large_A", Vector3(-4.0, 1.95, -1.1), PI / 2, 0.7)
+	_model("fridge_A", Vector3(-3.36, 0, -0.85), PI / 2, 0.65)
+	_model("pictureframe_large_A", Vector3(-4.0, 2.45, -0.85), PI / 2, 0.5)
 	_model("pictureframe_large_A", Vector3(4.0, 2.4, -1.9), -PI / 2, 0.55)
 	_model("crate_carrots", Vector3(-0.85, 0, -0.95), 0.4, 0.42)
 	_model("cabinet_medium_decorated", Vector3(-0.9, 0, 2.62), PI)
@@ -945,7 +950,7 @@ func _hud() -> void:
 		Hra.zvuk("trpyt", 1.0, -10.0))
 	tl.add_child(kde)
 	# nápověda
-	var nap := Hra.obrys(Hra.popisek("Věci přetáhni na místo · po špíně táhni = utírání · jinde = rozhlížení", 18, Color.WHITE, Hra.font_tucny), Hra.INK, 10)
+	var nap := Hra.obrys(Hra.popisek("Nejdřív věci přetáhni na místo · potom utírej · táhni jinde = rozhlížení", 18, Color.WHITE, Hra.font_tucny), Hra.INK, 10)
 	nap.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	nap.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	nap.offset_bottom = -110
@@ -1098,11 +1103,11 @@ func _ukol_radek(klic: String, text: String) -> void:
 func _postav_ukoly() -> void:
 	for c in ui["seznam"].get_children():
 		c.queue_free()
-	_ukol_radek("podlaha", "Se·tři pod·la·hu")
-	_ukol_radek("stul", "Se·tři stůl")
-	_ukol_radek("okno", "U·myj ok·no")
-	_ukol_radek("pavuciny", "Smeť pa·vu·či·ny")
-	_ukol_radek("veci", "U·kliď vě·ci na mís·to")
+	_ukol_radek("veci", "1. U·kliď vě·ci na mís·to")
+	_ukol_radek("pavuciny", "2. Smeť pa·vu·či·ny")
+	_ukol_radek("podlaha", "3. Se·tři pod·la·hu")
+	_ukol_radek("stul", "3. Se·tři stůl")
+	_ukol_radek("okno", "3. U·myj ok·no")
 	_ukol_radek("skrinka", "O·de·mkni skříň·ku (?)")
 	if int(cfg["bubaci"]) > 0:
 		_ukol_radek("bubaci", "Chyť pra·cho·vé bu·bá·ky")
@@ -1164,7 +1169,7 @@ func _aktualizuj() -> void:
 		var v := _postup(sp)
 		var k: String = sp["nazev"]
 		pct += v * vahy[k]
-		_ukol(k, v >= 1.0, str(int(v * 100)) + " %")
+		_ukol(k, v >= 1.0, str(int(v * 100)) + " %" if _veci_hotove() else "potom")
 		if v >= 1.0 and not sp["hotovo"]:
 			sp["hotovo"] = true
 			var mi: MeshInstance3D = sp["mesh"]
@@ -1175,7 +1180,7 @@ func _aktualizuj() -> void:
 			Hra.zvuk("hotovo", 1.0, -4.0)
 			_toast(hlasky[k])
 	pct += float(pavuciny_hotovo) / 2.0 * 12.0
-	_ukol("pavuciny", pavuciny_hotovo >= 2, str(pavuciny_hotovo) + "/2")
+	_ukol("pavuciny", pavuciny_hotovo >= 2, str(pavuciny_hotovo) + "/2" if _veci_hotove() else "potom")
 	pct += float(veci_hotovo) / float(max(1, veci_cil)) * 26.0
 	_ukol("veci", veci_hotovo >= veci_cil, str(veci_hotovo) + "/" + str(veci_cil))
 	pct += float(skrinka_hotovo) / float(max(1, skrinka_cil)) * 16.0
@@ -1317,7 +1322,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						nesena = v
 						v["uzel"].scale = Vector3.ONE * float(v["meritko"]) * 1.2
 						Hra.zvuk("klik", 1.2, -8.0)
-				if not nest:
+				if not nest and _veci_hotove():
 					stirat = not _paprsek(event.position, 1).is_empty()
 			dotyky[event.index] = {"pos": event.position, "stirat": stirat, "nest": nest}
 			pohyb = 0.0
@@ -1417,8 +1422,19 @@ func stirej_bod(col: Object, bod: Vector3) -> void:
 		Hra.hudba_vyska(1.0 + (kombo - 1) * 0.02)
 	_aktualizuj()
 
+func _veci_hotove() -> bool:
+	for v in veci:
+		if not v["hotovo"]:
+			return false
+	return true
+
 func _tukni(pos: Vector2) -> void:
 	var hit := _paprsek(pos, 2)
+	if not _veci_hotove():
+		var je_pavucina: bool = not hit.is_empty() and hit["collider"].has_meta("druh") and hit["collider"].get_meta("druh") == "pavucina"
+		if je_pavucina or (hit.is_empty() and not _paprsek(pos, 1).is_empty()):
+			_rada("Nejdřív ukliď věci na místo. Utírání a pavučiny přijdou potom.")
+			return
 	if hit.is_empty():
 		return
 	tukni_na(hit["collider"])
@@ -1606,8 +1622,8 @@ func test_tukej() -> void:
 func smoke_test() -> void:
 	print("SMOKE: start den 2")
 	zacni_den(2)
-	test_stirej(1.0)
 	test_tukej()
+	test_stirej(1.0)
 	_aktualizuj()
 	print("SMOKE: kombo max ", kombo_max, " procenta ", ui["pct"].text)
 
@@ -1752,6 +1768,10 @@ func _cile() -> void:
 	kr.position = Vector3(-2.95, 0.62, 2.3)
 	add_child(kr)
 	_pridej_cil("kreslo", "KŘES·LO", kr, Vector3.ZERO, Vector3(0, 0.85, 0), 0.6)
+	var ld := Node3D.new()
+	ld.position = Vector3(-2.75, 1.0, -0.85)
+	add_child(ld)
+	_pridej_cil("lednice", "LED·NI·CE", ld, Vector3.ZERO, Vector3(-0.1, 0.95, 0), 0.7)
 	var dz := Node3D.new()
 	dz.position = drez
 	add_child(dz)
@@ -1805,6 +1825,19 @@ func _vec_model(druh: String) -> Node3D:
 			_valec(0.075, 0.075, 0.24, sklo, Vector3(0, 0.12, 0), u, 14)
 			_valec(0.03, 0.06, 0.08, sklo, Vector3(0, 0.28, 0), u, 12)
 			_valec(0.032, 0.032, 0.05, sklo, Vector3(0, 0.34, 0), u, 12)
+		"pet":
+			var pm := StandardMaterial3D.new()
+			pm.albedo_color = Color(0.75, 0.9, 1.0, 0.7)
+			pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			pm.roughness = 0.2
+			_valec(0.07, 0.07, 0.26, pm, Vector3(0, 0.13, 0), u, 14)
+			_valec(0.028, 0.065, 0.07, pm, Vector3(0, 0.295, 0), u, 12)
+			_valec(0.032, 0.032, 0.04, _mat(Color("2F6FD8")), Vector3(0, 0.35, 0), u, 12)
+			_valec(0.072, 0.072, 0.08, _mat(Color("FF6B7A")), Vector3(0, 0.15, 0), u, 14)
+		"kelimek":
+			_valec(0.06, 0.08, 0.12, _mat(Color("FFFFFF"), 0.5), Vector3(0, 0.06, 0), u, 16)
+			_valec(0.082, 0.082, 0.01, _mat(Color("FFC93C")), Vector3(0, 0.125, 0), u, 16)
+			_valec(0.071, 0.075, 0.04, _mat(Color("7BC6FF")), Vector3(0, 0.07, 0), u, 16)
 		"noviny":
 			_kvadr(Vector3(0.36, 0.035, 0.26), _mat(Color("E8E6E0")), Vector3(0, 0.02, 0), u)
 			for i in 4:
@@ -1816,14 +1849,16 @@ func _vec_model(druh: String) -> Node3D:
 
 const VECI := [
 	["talir", "TA·LÍŘ", "drez"], ["miska", "MIS·KA", "drez"], ["kniha", "KNÍŽ·KA", "police"], ["polstar", "POL·ŠTÁŘ", "kreslo"],
-	["kecup", "PLAS·TO·VÝ O·BAL\nod ke·ču·pu", "plast"], ["noviny", "STA·RÉ NO·VI·NY", "papir"], ["lahev", "SKLE·NĚ·NÁ LAH·EV", "sklo"], ["kniha2", "SE·ŠIT", "police"],
-	["krabice", "PA·PÍ·RO·VÁ KRA·BI·CE", "papir"], ["horcice", "PLAS·TO·VÝ O·BAL\nod hoř·či·ce", "plast"], ["sklenice", "PRÁZD·NÁ SKLE·NI·CE", "sklo"],
+	["kecup", "KE·ČUP", "lednice"], ["noviny", "STA·RÉ NO·VI·NY", "papir"], ["pet", "PRÁZD·NÁ\nPET LAH·EV", "plast"], ["lahev", "SKLE·NĚ·NÁ\nLAH·EV", "sklo"],
+	["kniha2", "SE·ŠIT", "police"], ["kelimek", "PLAS·TO·VÝ\nKE·LÍ·MEK", "plast"], ["krabice", "PA·PÍ·RO·VÁ\nKRA·BI·CE", "papir"], ["horcice", "HOŘ·ČI·CE", "lednice"],
+	["sklenice", "PRÁZD·NÁ\nSKLE·NI·CE", "sklo"],
 ]
 const RADY := {
 	"drez": "Špinavé nádobí se myje. Patří do DŘEZU pod oknem.",
+	"lednice": "Kečup a hořčice jsou jídlo. Jídlo patří do LEDNICE vedle kamen.",
 	"police": "Knížky a sešity mají své místo na POLICI u pravého okna.",
 	"kreslo": "Polštář patří zpátky do KŘESLA u kamen.",
-	"plast": "Plastový obal je odpad z plastu. Patří do ŽLUTÉHO koše PLAST.",
+	"plast": "Je to plastový odpad. Plast patří do ŽLUTÉHO koše PLAST.",
 	"papir": "Je to odpad z papíru. Papír patří do MODRÉHO koše PAPÍR.",
 	"sklo": "Je to odpad ze skla. Sklo patří do ZELENÉHO koše SKLO.",
 }
@@ -1972,7 +2007,11 @@ func uloz_vec(v: Dictionary) -> void:
 		_vybuch(konec, 20, 0.4)
 		Hra.zvuk("cink" if v["kat"] in ["sklo", "drez"] else "ding", 1.0 + veci_hotovo * 0.03, -8.0)
 		veci_hotovo += 1
-		_toast("Správně! " + String(v["nazev"]).replace("\n", " ") + " → " + String(c["stitek"].text))
+		if veci_hotovo >= veci_cil:
+			Hra.zvuk("hotovo", 1.0, -4.0)
+			_rada("Věci jsou uklizené! Teď smeť pavučiny a utři špínu z podlahy, stolu a okna.")
+		else:
+			_toast("Správně! " + String(v["nazev"]).replace("\n", " ") + " → " + String(c["stitek"].text))
 		_aktualizuj())
 
 func ukaz_cil(kat: String) -> void:
