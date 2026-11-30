@@ -54,6 +54,11 @@ var skrinka_hotovo := 0
 var skrinka_otevrena := false
 var skrinka_priklad := {}
 var bubak_priklad := {}
+var veci: Array = []
+var cile := {}
+var nesena := {}
+var veci_hotovo := 0
+var veci_cil := 0
 
 # uzly
 var hud: CanvasLayer
@@ -81,6 +86,7 @@ func _ready() -> void:
 	_venku()
 	_kamna()
 	_modely()
+	_cile()
 	_vyzdoba()
 	_mourek()
 	_kamera()
@@ -351,7 +357,7 @@ func _modely() -> void:
 	_model("lamp_standing", Vector3(-3.55, 0, 2.6), 0.0, 0.6)
 	_model("shelf_B_small_decorated", Vector3(-4.0, 1.75, 2.0), PI / 2, 0.8)
 	_model("pictureframe_large_A", Vector3(-4.0, 1.95, -1.1), PI / 2, 0.7)
-	_model("pictureframe_large_A", Vector3(4.0, 1.9, -2.0), -PI / 2, 0.6)
+	_model("pictureframe_large_A", Vector3(4.0, 2.4, -1.9), -PI / 2, 0.55)
 	_model("crate_carrots", Vector3(-0.85, 0, -0.95), 0.4, 0.42)
 	_model("cabinet_medium_decorated", Vector3(-0.9, 0, 2.62), PI)
 	_model("door_A", Vector3(2.4, 0, 2.95), PI)
@@ -660,6 +666,11 @@ func _vycisti_uroven() -> void:
 		if is_instance_valid(b["uzel"]):
 			b["uzel"].queue_free()
 	bubaci.clear()
+	for v in veci:
+		if is_instance_valid(v["uzel"]):
+			v["uzel"].queue_free()
+	veci.clear()
+	nesena = {}
 	if is_instance_valid(skrinka_znacka):
 		skrinka_znacka.queue_free()
 	skrinka_znacka = null
@@ -688,8 +699,11 @@ func zacni_den(n: int) -> void:
 	_vytvor_spinu("podlaha", 7.6, 5.6, Vector3(0, 0.03, 0.1), Vector3.ZERO, 75, sd, [0, 1, 2])
 	_vytvor_spinu("stul", 1.45, 1.45, Vector3(0.6, 0.757, 0.6), Vector3.ZERO, 14, sd + 1, [0, 1, 2])
 	_vytvor_spinu("okno", 1.5, 1.18, Vector3(1.4, 2.0, -2.995), Vector3(PI / 2, 0, 0), 26, sd + 2, [3, 4, 2])
-	_pridej_nadobi("plate_dirty", "TA·LÍŘ", Vector3(0.1, 0.755, 1.05))
-	_pridej_nadobi("bowl_dirty", "MIS·KA", Vector3(1.1, 0.755, 0.15))
+	veci_hotovo = 0
+	nesena = {}
+	for k in cile.keys():
+		cile[k]["plne"] = 0
+	_pridej_veci(int(cfg["veci"]), sd + 5)
 	_pridej_pavucinu(Vector3(-3.98 + 0.375, 2.97 - 0.375, -2.985), 0.0)
 	_pridej_pavucinu(Vector3(-3.985, 2.97 - 0.375, 2.95 - 0.375), PI / 2)
 	_pridej_skrinku()
@@ -926,7 +940,7 @@ func _hud() -> void:
 		Hra.zvuk("trpyt", 1.0, -10.0))
 	tl.add_child(kde)
 	# nápověda
-	var nap := Hra.obrys(Hra.popisek("Táhni po špíně = utírání · táhni jinde = rozhlížení · dva prsty = přiblížení", 18, Color.WHITE, Hra.font_tucny), Hra.INK, 10)
+	var nap := Hra.obrys(Hra.popisek("Věci přetáhni na místo · po špíně táhni = utírání · jinde = rozhlížení", 18, Color.WHITE, Hra.font_tucny), Hra.INK, 10)
 	nap.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	nap.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	nap.offset_bottom = -110
@@ -1054,7 +1068,7 @@ func _postav_ukoly() -> void:
 	_ukol_radek("stul", "Se·tři stůl")
 	_ukol_radek("okno", "U·myj ok·no")
 	_ukol_radek("pavuciny", "Smeť pa·vu·či·ny")
-	_ukol_radek("nadobi", "Dej ná·do·bí do dře·zu")
+	_ukol_radek("veci", "U·kliď vě·ci na mís·to")
 	_ukol_radek("skrinka", "O·de·mkni skříň·ku (?)")
 	if int(cfg["bubaci"]) > 0:
 		_ukol_radek("bubaci", "Chyť pra·cho·vé bu·bá·ky")
@@ -1068,7 +1082,7 @@ func _ukol(klic: String, hotovo: bool, popis: String) -> void:
 	u["text"].add_theme_color_override("font_color", Color("9A93B5") if hotovo else Hra.INK)
 
 func _precti_ukoly() -> void:
-	var t := "Setři podlahu. Setři stůl. Umyj okno. Smeť pavučiny. Dej nádobí do dřezu. Odemkni skříňku s otazníkem."
+	var t := "Setři podlahu. Setři stůl. Umyj okno. Smeť pavučiny. Ukliď věci na místo. Odemkni skříňku s otazníkem."
 	if int(cfg.get("bubaci", 0)) > 0:
 		t += " Chyť bubáka s výsledkem: " + String(bubak_priklad.get("cteni", ""))
 	if ui["numpad"].visible:
@@ -1108,7 +1122,7 @@ func _aktualizuj() -> void:
 	if rezim != "hra":
 		return
 	var hlasky := {"podlaha": "Podlaha se blyští!", "stul": "Stůl je čistý!", "okno": "Okno je jako nové!"}
-	var vahy := {"podlaha": 30.0, "stul": 12.0, "okno": 12.0}
+	var vahy := {"podlaha": 26.0, "stul": 10.0, "okno": 10.0}
 	var pct := 0.0
 	for sp in spiny:
 		var v := _postup(sp)
@@ -1124,11 +1138,11 @@ func _aktualizuj() -> void:
 			_vybuch(mi.global_position + Vector3(0, 0.2, 0), 40, 1.6)
 			Hra.zvuk("hotovo", 1.0, -4.0)
 			_toast(hlasky[k])
-	pct += float(pavuciny_hotovo) / 2.0 * 14.0
+	pct += float(pavuciny_hotovo) / 2.0 * 12.0
 	_ukol("pavuciny", pavuciny_hotovo >= 2, str(pavuciny_hotovo) + "/2")
-	pct += float(nadobi_hotovo) / 2.0 * 14.0
-	_ukol("nadobi", nadobi_hotovo >= 2, str(nadobi_hotovo) + "/2")
-	pct += float(skrinka_hotovo) / float(max(1, skrinka_cil)) * 18.0
+	pct += float(veci_hotovo) / float(max(1, veci_cil)) * 26.0
+	_ukol("veci", veci_hotovo >= veci_cil, str(veci_hotovo) + "/" + str(veci_cil))
+	pct += float(skrinka_hotovo) / float(max(1, skrinka_cil)) * 16.0
 	_ukol("skrinka", skrinka_otevrena, str(skrinka_hotovo) + "/" + str(skrinka_cil))
 	var bub_celkem := int(cfg["bubaci"])
 	if bub_celkem > 0:
@@ -1202,6 +1216,7 @@ func _process(delta: float) -> void:
 		return
 	if ui["pauza"].visible or ui["vyhra"].visible or ui["numpad"].visible:
 		return
+	_zvyrazni_cile(cas)
 	var hl := 0.0
 	if cas < zvyraznit_do:
 		hl = 0.5 + 0.5 * sin(cas * 10.0)
@@ -1256,9 +1271,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			var stirat := false
+			var nest := false
 			if dotyky.is_empty():
-				stirat = not _paprsek(event.position, 1).is_empty()
-			dotyky[event.index] = {"pos": event.position, "stirat": stirat}
+				var hv := _paprsek(event.position, 2)
+				if not hv.is_empty() and hv["collider"].has_meta("druh") and hv["collider"].get_meta("druh") == "vec":
+					var v: Dictionary = hv["collider"].get_meta("obj")
+					if not v["hotovo"]:
+						nest = true
+						nesena = v
+						v["uzel"].scale = Vector3.ONE * float(v["meritko"]) * 1.2
+						Hra.zvuk("klik", 1.2, -8.0)
+				if not nest:
+					stirat = not _paprsek(event.position, 1).is_empty()
+			dotyky[event.index] = {"pos": event.position, "stirat": stirat, "nest": nest}
 			pohyb = 0.0
 			if dotyky.size() == 2:
 				var v: Array = dotyky.values()
@@ -1266,11 +1291,28 @@ func _unhandled_input(event: InputEvent) -> void:
 				pinch_r = r
 				for d in dotyky.values():
 					d["stirat"] = false
+				if not nesena.is_empty():
+					var vv: Dictionary = nesena
+					nesena = {}
+					vv["uzel"].scale = Vector3.ONE * float(vv["meritko"])
+					_vrat_vec(vv)
+				for d in dotyky.values():
+					d["nest"] = false
 			if stirat:
 				_stirej(event.position)
 			ui["napoveda"].modulate.a = 0.0
 		else:
-			if dotyky.size() == 1 and pohyb < 14.0:
+			var dz: Dictionary = dotyky.get(event.index, {})
+			if dz.get("nest", false):
+				if pohyb < 14.0 and not nesena.is_empty():
+					var vv: Dictionary = nesena
+					nesena = {}
+					vv["uzel"].scale = Vector3.ONE * float(vv["meritko"])
+					_vrat_vec(vv)
+					_toast("Pře·táh·ni to prs·tem na správ·né mís·to")
+				else:
+					_pust(event.position)
+			elif dotyky.size() == 1 and pohyb < 14.0:
 				_tukni(event.position)
 			dotyky.erase(event.index)
 			if dotyky.size() < 2:
@@ -1290,7 +1332,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			ph -= event.relative.y * 0.002
 			_umisti_kameru()
 			return
-		if dd["stirat"]:
+		if dd.get("nest", false):
+			_nes(event.position)
+		elif dd["stirat"]:
 			_stirej(event.position)
 		else:
 			th -= event.relative.x * 0.005
@@ -1494,7 +1538,9 @@ func test_stirej(podil: float) -> void:
 		print("TEST: ", sp["nazev"], " postup ", _postup(sp))
 
 func test_tukej() -> void:
-	for skupina in [nadobi, pavuciny]:
+	for v in veci.duplicate():
+		uloz_vec(v)
+	for skupina in [pavuciny]:
 		for n in skupina.duplicate():
 			for c in n["uzel"].get_children():
 				if c is StaticBody3D:
@@ -1644,3 +1690,245 @@ func odpovez_skrinka(cislo: int) -> void:
 		ui["np_ramecek"].bg_color = Color("F3C1C7")
 		ui["np_odpoved"].text = ""
 		_toast("Ještě jednou – spočítej to v klidu")
+
+func _cile() -> void:
+	## místa, kam se věci ukládají (recyklační koše, police, křeslo, dřez)
+	var kose := [["papir", "PA·PÍR", Color("2F6FD8"), Vector3(3.55, 0, 1.4)], ["plast", "PLAST", Color("F2C230"), Vector3(3.55, 0, 1.95)], ["sklo", "SKLO", Color("2BA66F"), Vector3(3.55, 0, 2.5)]]
+	for k in kose:
+		var u := Node3D.new()
+		u.position = k[3]
+		add_child(u)
+		var barva: Color = k[2]
+		_valec(0.22, 0.25, 0.62, _mat(barva, 0.6), Vector3(0, 0.31, 0), u, 16)
+		_valec(0.27, 0.27, 0.06, _mat(barva.darkened(0.25), 0.6), Vector3(0, 0.65, 0), u, 16)
+		_kvadr(Vector3(0.12, 0.05, 0.04), _mat(barva.darkened(0.25)), Vector3(0, 0.7, 0), u)
+		_kvadr(Vector3(0.36, 0.14, 0.02), _mat(Color.WHITE), Vector3(-0.18, 0.4, 0), u).rotation.y = PI / 2
+		_pridej_cil(k[0], k[1], u, Vector3(0, 0.65, 0), Vector3(0, 1.05, 0), 0.5)
+	# police na knížky na pravé stěně
+	_model("shelf_A_big", Vector3(3.98, 1.45, -1.9), -PI / 2)
+	var p := Node3D.new()
+	p.position = Vector3(3.72, 1.53, -1.9)
+	add_child(p)
+	_pridej_cil("police", "PO·LI·CE", p, Vector3.ZERO, Vector3(0, 0.55, 0), 0.65)
+	var kr := Node3D.new()
+	kr.position = Vector3(-2.95, 0.62, 2.3)
+	add_child(kr)
+	_pridej_cil("kreslo", "KŘES·LO", kr, Vector3.ZERO, Vector3(0, 0.85, 0), 0.6)
+	var dz := Node3D.new()
+	dz.position = drez
+	add_child(dz)
+	_pridej_cil("drez", "DŘEZ", dz, Vector3.ZERO, Vector3(0, 0.6, 0), 0.55)
+
+func _pridej_cil(kat: String, text: String, uzel: Node3D, bod: Vector3, stitek_pos: Vector3, polomer: float) -> void:
+	var st := _stitek(text, Color("DFF7EE"))
+	st.position = stitek_pos
+	uzel.add_child(st)
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 4
+	sb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = polomer
+	cs.shape = sh
+	sb.add_child(cs)
+	sb.position = bod
+	uzel.add_child(sb)
+	sb.set_meta("kat", kat)
+	cile[kat] = {"uzel": uzel, "bod": bod, "stitek": st, "body": sb, "plne": 0}
+
+func _vec_model(druh: String) -> Node3D:
+	var u := Node3D.new()
+	add_child(u)
+	match druh:
+		"kniha", "kniha2":
+			var m := _model("book_single", Vector3.ZERO, 0.0, 0.7)
+			remove_child(m)
+			u.add_child(m)
+			m.rotation = Vector3(0, 0, PI / 2)
+			m.position = Vector3(0, 0.13, 0)
+		"polstar":
+			var m := _model("pillow_A" if randf() < 0.5 else "pillow_B", Vector3.ZERO, 0.0, 0.8)
+			remove_child(m)
+			u.add_child(m)
+			m.position = Vector3(0, 0.08, 0)
+		"kecup", "horcice":
+			var m := _model("ketchup" if druh == "kecup" else "mustard", Vector3.ZERO, 0.0, 0.45)
+			remove_child(m)
+			u.add_child(m)
+		"sklenice":
+			var m := _model("jar_A_small", Vector3.ZERO, 0.0, 0.5)
+			remove_child(m)
+			u.add_child(m)
+		"lahev":
+			var sklo := StandardMaterial3D.new()
+			sklo.albedo_color = Color(0.3, 0.75, 0.45, 0.8)
+			sklo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			sklo.roughness = 0.15
+			_valec(0.075, 0.075, 0.24, sklo, Vector3(0, 0.12, 0), u, 14)
+			_valec(0.03, 0.06, 0.08, sklo, Vector3(0, 0.28, 0), u, 12)
+			_valec(0.032, 0.032, 0.05, sklo, Vector3(0, 0.34, 0), u, 12)
+		"noviny":
+			_kvadr(Vector3(0.36, 0.035, 0.26), _mat(Color("E8E6E0")), Vector3(0, 0.02, 0), u)
+			for i in 4:
+				_kvadr(Vector3(0.28, 0.004, 0.02), _mat(Color("8A8796")), Vector3(0, 0.04, -0.08 + i * 0.05), u)
+		"krabice":
+			_kvadr(Vector3(0.28, 0.2, 0.22), _mat(Color("C9925A")), Vector3(0, 0.1, 0), u)
+			_kvadr(Vector3(0.06, 0.205, 0.225), _mat(Color("E8C27A")), Vector3(0, 0.1, 0), u)
+	return u
+
+const VECI := [
+	["talir", "TA·LÍŘ", "drez"], ["miska", "MIS·KA", "drez"], ["kniha", "KNÍŽ·KA", "police"], ["polstar", "POL·ŠTÁŘ", "kreslo"],
+	["kecup", "KE·ČUP", "plast"], ["noviny", "NO·VI·NY", "papir"], ["lahev", "LAH·EV", "sklo"], ["kniha2", "SE·ŠIT", "police"],
+	["krabice", "KRA·BI·CE", "papir"], ["horcice", "HOŘ·ČI·CE", "plast"], ["sklenice", "SKLE·NI·CE", "sklo"],
+]
+
+func _pridej_veci(pocet: int, seed_: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var obsazeno := []
+	for i in min(pocet, VECI.size()):
+		var d: Array = VECI[i]
+		var u: Node3D
+		var pos := Vector3.ZERO
+		if d[0] == "talir":
+			u = _model("plate_dirty", Vector3.ZERO, rng.randf() * TAU, 0.4)
+			pos = Vector3(0.1, 0.755, 1.05)
+		elif d[0] == "miska":
+			u = _model("bowl_dirty", Vector3.ZERO, rng.randf() * TAU, 0.4)
+			pos = Vector3(1.1, 0.755, 0.15)
+		else:
+			u = _vec_model(d[0])
+			for pokus in 30:
+				pos = Vector3(rng.randf_range(-3.0, 3.0), 0.0, rng.randf_range(-1.3, 2.4))
+				var ok := true
+				if Vector2(pos.x - 0.6, pos.z - 0.6).length() < 1.25:
+					ok = false
+				if pos.x < -2.6 and pos.z > 0.0:
+					ok = false
+				if pos.x > 2.9 and pos.z > 1.0:
+					ok = false
+				if pos.x > 1.7 and pos.x < 3.1 and pos.z > 2.1:
+					ok = false
+				for o in obsazeno:
+					if pos.distance_to(o) < 0.7:
+						ok = false
+				if ok:
+					break
+			u.rotation.y = rng.randf() * TAU
+		obsazeno.append(pos)
+		u.position = pos
+		var meritko := u.scale.x
+		var st := _stitek(d[1])
+		st.pixel_size = 0.0021 / meritko
+		st.position = Vector3(0, 0.55 / meritko, 0)
+		u.add_child(st)
+		var hit := _telo_tuk(0.32 / meritko, "vec", null)
+		hit.position = Vector3(0, 0.12 / meritko, 0)
+		u.add_child(hit)
+		var zaz := {"uzel": u, "stitek": st, "kat": d[2], "nazev": d[1], "start": pos, "meritko": meritko, "hotovo": false, "body": hit}
+		hit.set_meta("obj", zaz)
+		veci.append(zaz)
+	veci_cil = veci.size()
+
+func _nes(pos: Vector2) -> void:
+	if nesena.is_empty():
+		return
+	var o := cam.project_ray_origin(pos)
+	var d := cam.project_ray_normal(pos)
+	if d.y > -0.02:
+		return
+	var t := (0.95 - o.y) / d.y
+	var p := o + d * t
+	p.x = clampf(p.x, -3.7, 3.7)
+	p.z = clampf(p.z, -2.6, 2.7)
+	var u: Node3D = nesena["uzel"]
+	u.position = u.position.lerp(p, 0.6)
+
+func _pust(pos: Vector2) -> void:
+	if nesena.is_empty():
+		return
+	var v: Dictionary = nesena
+	nesena = {}
+	var u: Node3D = v["uzel"]
+	u.scale = Vector3.ONE * float(v["meritko"])
+	var cil_kat := ""
+	var hit := _paprsek(pos, 4)
+	if not hit.is_empty():
+		cil_kat = hit["collider"].get_meta("kat")
+	else:
+		var nejbliz := 150.0
+		for k in cile.keys():
+			var c: Dictionary = cile[k]
+			var wp: Vector3 = c["uzel"].global_position + c["bod"]
+			if cam.is_position_behind(wp):
+				continue
+			var sd := cam.unproject_position(wp).distance_to(pos)
+			if sd < nejbliz:
+				nejbliz = sd
+				cil_kat = k
+	if cil_kat == "":
+		_vrat_vec(v)
+		return
+	if cil_kat == v["kat"]:
+		uloz_vec(v)
+	else:
+		Hra.zvuk("pisk", 0.8, -10.0)
+		_toast(String(v["nazev"]) + " sem ne·pat·ří")
+		_vrat_vec(v)
+
+func _vrat_vec(v: Dictionary) -> void:
+	var u: Node3D = v["uzel"]
+	var tw := create_tween()
+	tw.tween_property(u, "position", v["start"], 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func uloz_vec(v: Dictionary) -> void:
+	if v["hotovo"]:
+		return
+	v["hotovo"] = true
+	v["body"].collision_layer = 0
+	v["stitek"].visible = false
+	var c: Dictionary = cile[v["kat"]]
+	var u: Node3D = v["uzel"]
+	var cilpos: Vector3 = c["uzel"].global_position + c["bod"]
+	var zustane: bool = v["kat"] == "police" or v["kat"] == "kreslo"
+	var konec := cilpos
+	if v["kat"] == "police":
+		konec = cilpos + Vector3(0, 0.175, -0.55 + c["plne"] * 0.24)
+	elif v["kat"] == "kreslo":
+		konec = cilpos + Vector3(0.05 * c["plne"], 0.08 + 0.12 * c["plne"], 0)
+	c["plne"] = int(c["plne"]) + 1
+	var od := u.position
+	var stred := (od + konec) / 2.0 + Vector3(0, 0.8, 0)
+	var m0: float = v["meritko"]
+	var pohyb_f := func(k: float) -> void:
+		var a := od.lerp(stred, k)
+		var b := stred.lerp(konec, k)
+		u.position = a.lerp(b, k)
+		if not zustane:
+			u.scale = Vector3.ONE * maxf(0.01, m0 * (1.0 if k < 0.75 else (1.0 - k) / 0.25))
+	var tw := create_tween()
+	tw.tween_method(pohyb_f, 0.0, 1.0, 0.55)
+	if v["kat"] == "police":
+		tw.parallel().tween_property(u, "rotation", Vector3(0, PI / 2, 0), 0.55)
+		for ch in u.get_children():
+			if ch is Node3D and not (ch is Label3D) and not (ch is StaticBody3D):
+				tw.parallel().tween_property(ch, "rotation", Vector3.ZERO, 0.55)
+				tw.parallel().tween_property(ch, "position", Vector3(0, 0.0, 0), 0.55)
+	tw.tween_callback(func():
+		if not zustane:
+			u.visible = false
+		_vybuch(konec, 20, 0.4)
+		Hra.zvuk("cink" if v["kat"] in ["sklo", "drez"] else "ding", 1.0 + veci_hotovo * 0.03, -8.0)
+		veci_hotovo += 1
+		_toast("Správně! " + String(v["nazev"]) + " → " + String(c["stitek"].text))
+		_aktualizuj())
+
+func _zvyrazni_cile(t: float) -> void:
+	var nese := not nesena.is_empty()
+	for k in cile.keys():
+		var st: Label3D = cile[k]["stitek"]
+		var s := 1.0
+		if nese:
+			s = 1.25 + 0.15 * sin(t * 8.0)
+		st.scale = Vector3.ONE * s
+		st.outline_modulate = Hra.GOLD if nese else Color("DFF7EE")

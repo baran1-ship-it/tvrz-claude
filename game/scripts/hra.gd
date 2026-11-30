@@ -1,7 +1,7 @@
 extends Node
 ## Blyšť! – globální stav: uložení postupu, zvuk, hudba, vzhled tlačítek.
 
-const VERZE := "1.1.0"
+const VERZE := "1.2.0"
 const ULOZENI := "user://blyst_ulozeni.json"
 
 # Barvy (stejné jako v návrhu)
@@ -17,9 +17,9 @@ const NOC := Color("241A4A")
 
 # Dny adventního kalendáře, které už mají obsah
 const DNY := {
-	1: {"nazev": "Kuchyně", "popis": "Ukliď kuchyni a odemkni skříňku", "bubaci": 0, "cas": 0, "seed": 7, "skrinka": 3},
-	2: {"nazev": "Prachoví bubáci", "popis": "Chyť bubáka se správným výsledkem!", "bubaci": 6, "cas": 0, "seed": 21, "skrinka": 3},
-	3: {"nazev": "Mourkova výzva", "popis": "Stihneš všechno za 4 minuty?", "bubaci": 4, "cas": 240, "seed": 33, "skrinka": 4},
+	1: {"nazev": "Kuchyně", "popis": "Ukliď věci, setři špínu a odemkni skříňku", "bubaci": 0, "cas": 0, "seed": 7, "skrinka": 3, "veci": 8},
+	2: {"nazev": "Prachoví bubáci", "popis": "Chyť bubáka se správným výsledkem!", "bubaci": 6, "cas": 0, "seed": 21, "skrinka": 3, "veci": 9},
+	3: {"nazev": "Mourkova výzva", "popis": "Stihneš všechno za 4 minuty?", "bubaci": 4, "cas": 240, "seed": 33, "skrinka": 4, "veci": 11},
 }
 
 var data := {"hvezdy": 0, "dny": {}, "hudba": 0.7, "zvuky": 1.0, "vse_odemceno": false}
