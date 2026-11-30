@@ -1330,7 +1330,7 @@ func tukni_na(col: Object) -> void:
 			Hra.zvuk("pisk", 1.4, -6.0)
 			var tw := create_tween()
 			tw.tween_property(u, "scale", Vector3(1.4, 0.3, 1.4), 0.08)
-			tw.tween_property(u, "scale", Vector3.ZERO, 0.15)
+			tw.tween_property(u, "scale", Vector3.ONE * 0.01, 0.15)
 			tw.tween_callback(u.hide)
 			bubaci_chyceno += 1
 			_toast("Bubák chycen! " + str(bubaci_chyceno) + "/" + str(cfg["bubaci"]))
@@ -1393,28 +1393,38 @@ func _vybuch(pos: Vector3, pocet: int, rozptyl: float, male: bool = false) -> vo
 # ======================================================================
 #  AUTOMATICKÝ TEST (headless)
 # ======================================================================
-func smoke_test() -> void:
-	print("SMOKE: start den 2")
-	zacni_den(2)
+func test_stirej(podil: float) -> void:
+	## automatický test: setře část špíny pravidelnou mřížkou
 	for sp in spiny:
 		var mi: MeshInstance3D = sp["mesh"]
 		var body: StaticBody3D = mi.get_child(0)
-		for i in 400:
-			var lp := Vector3(randf_range(-0.5, 0.5) * sp["w"], 0, randf_range(-0.5, 0.5) * sp["h"])
-			stirej_bod(body, mi.to_global(lp))
-		print("SMOKE: ", sp["nazev"], " postup ", _postup(sp))
-	for n in nadobi.duplicate():
-		for c in n["uzel"].get_children():
-			if c is StaticBody3D:
-				tukni_na(c)
-	for p in pavuciny.duplicate():
-		for c in p["uzel"].get_children():
-			if c is StaticBody3D:
-				tukni_na(c)
-	_spawn_bubaka()
+		var n := 34
+		for iy in n:
+			for ix in n:
+				if float(iy * n + ix) / float(n * n) > podil:
+					break
+				var lp := Vector3((float(ix) / (n - 1) - 0.5) * float(sp["w"]), 0, (float(iy) / (n - 1) - 0.5) * float(sp["h"]))
+				stirej_bod(body, mi.to_global(lp))
+		print("TEST: ", sp["nazev"], " postup ", _postup(sp))
+
+func test_tukej() -> void:
+	for skupina in [nadobi, pavuciny]:
+		for n in skupina.duplicate():
+			for c in n["uzel"].get_children():
+				if c is StaticBody3D:
+					tukni_na(c)
+	while bubaci_zbyva > 0:
+		bubaci_zbyva -= 1
+		_spawn_bubaka()
 	for b in bubaci.duplicate():
 		for c in b["uzel"].get_children():
 			if c is StaticBody3D:
 				tukni_na(c)
+
+func smoke_test() -> void:
+	print("SMOKE: start den 2")
+	zacni_den(2)
+	test_stirej(1.0)
+	test_tukej()
 	_aktualizuj()
 	print("SMOKE: kombo max ", kombo_max, " procenta ", ui["pct"].text)

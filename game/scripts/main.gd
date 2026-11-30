@@ -226,6 +226,9 @@ func _nacitej() -> void:
 	_ukaz_menu()
 	if smoke:
 		_smoke()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shot="):
+			_snimky(a.substr(7))
 
 func _dalsi_tip() -> void:
 	_tip_i = (_tip_i + 1) % TIPY.size()
@@ -529,7 +532,37 @@ func _smoke() -> void:
 	_ukaz_kalendar()
 	await get_tree().create_timer(0.3).timeout
 	kuchyne.smoke_test()
+	await get_tree().create_timer(3.0).timeout
+	kuchyne._aktualizuj()
 	await get_tree().create_timer(2.0).timeout
 	print("SMOKE: hvezdy ", Hra.data["hvezdy"])
 	print("SMOKE OK")
+	get_tree().quit()
+
+# ---------- SNÍMKY OBRAZOVKY (kontrola vzhledu v CI) ----------
+func _foto(slozka: String, nazev: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(slozka.path_join(nazev + ".png"))
+	print("FOTO: ", nazev)
+
+func _snimky(slozka: String) -> void:
+	await get_tree().create_timer(2.0).timeout
+	await _foto(slozka, "1_menu")
+	_ukaz_kalendar()
+	await get_tree().create_timer(1.2).timeout
+	await _foto(slozka, "2_kalendar")
+	_spust_den(2)
+	await get_tree().create_timer(4.0).timeout
+	await _foto(slozka, "3_kuchyne")
+	kuchyne.test_stirej(0.5)
+	kuchyne._spawn_bubaka()
+	await get_tree().create_timer(1.0).timeout
+	await _foto(slozka, "4_uklid")
+	kuchyne.test_stirej(1.0)
+	kuchyne.test_tukej()
+	await get_tree().create_timer(4.0).timeout
+	kuchyne._aktualizuj()
+	await get_tree().create_timer(3.0).timeout
+	await _foto(slozka, "5_vyhra")
 	get_tree().quit()

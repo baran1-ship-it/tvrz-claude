@@ -44,6 +44,13 @@ jobs:
         run: |
           timeout 180 ./godot --headless --path game --quit-after 900 -- --smoke > vystup/smoke.log 2>&1 || true
           tail -80 vystup/smoke.log
+      - name: Snimky obrazovky
+        run: |
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null 2>&1 || true
+          rm -f vystup/*.png
+          timeout 240 xvfb-run -s "-screen 0 1280x800x24" ./godot --path game --rendering-driver opengl3 --resolution 1280x800 -- --shot=$GITHUB_WORKSPACE/vystup > vystup/snimky.log 2>&1 || true
+          tail -30 vystup/snimky.log
+          ls vystup
       - name: Export APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/build/blyst.keystore
