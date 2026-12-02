@@ -601,3 +601,9 @@ Změny: nový kůň Hero Horse (původní sedlo, deka, třmeny a postroj modelu;
 hříva a postroj MASK), 5 nových mužů a 5 nových žen vesničanů (NPC Characters, kostra UAL, sukně s kostmi
 sukně, krátké oděvy na váhy stehen). Známé: nohavice místy prochází předkem krátké tuniky při chůzi (předání 26. 11.).
 Výkon nových postav a koně NEOVĚŘENO NA ZAŘÍZENÍ – projet Měřicí trasu.
+
+## 0.9999997 – 0.99999992 (26. 11. – 29. 11.) – NEOVĚŘENO NA ZAŘÍZENÍ
+0.9999997–0.9999999: opravy postav (T-póza, oči), koně, krčmy. 0.99999991 (28. 11.): husté louky za vsí (les ubírá trávu
+jen světlem), břehy příkopu, vesničané 12–14 tis. troj., kůň pase klipem Eat. **0.99999992 (29. 11.): MSAA 4× na tabletu
+(test, `kvalita.json msaa_tablet`), vlasy vesničanů 2048.** Trasa: s MSAA a bez (Nastavení), paměť po 10 min, pády.
+Souhrn všech měření a příčin: `docs/historie_mereni.md`.
